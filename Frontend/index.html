@@ -2,31 +2,96 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Peownie Charms</title>
-    <link rel="stylesheet" href="assets/css/style.css">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Peownie | Charms &amp; Little Things</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Fraunces:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="./assets/css/style.css">
 </head>
 <body>
 
-    <header>
-        <h1>Peownie Charms</h1>
-        <nav>
-            <a href="index.html">Home</a>
-            <a href="pages/products.html">Products</a>
-        </nav>
-    </header>
+  <div class="announce">A little charm for your everyday &nbsp;•&nbsp; Handmade with love in Malaysia</div>
 
-    <main>
-        <h2>Welcome to Peownie Charms</h2>
-        <p>Your favourite place for cute and unique charms.</p>
+  <header class="header">
+    <a class="logo" href="#top">peownie<span>Charms &amp; little things</span></a>
+    <nav class="nav">
+      <a href="#shop" data-filter="all">Shop all</a>
+      <a href="#shop" data-filter="bracelets">Bracelets</a>
+      <a href="#shop" data-filter="phone-charms">Phone charms</a>
+      <a href="#story">Our story</a>
+    </nav>
+    <button class="bag-btn" id="bagBtn" aria-label="Open bag">Bag (<span id="bagCount">0</span>)</button>
+  </header>
 
-        <button id="shopButton">Explore Products</button>
-    </main>
+  <main id="top">
+    <section class="hero">
+      <div class="hero-text">
+        <p class="eyebrow">Little things, lots of love</p>
+        <h1>Made to make <em>you smile.</em></h1>
+        <p class="lead">For the little moments, the big feelings, and everything in between. Find your new favorite little thing.</p>
+        <a class="btn" href="#shop">Explore the collection &rarr;</a>
+      </div>
+      <div class="hero-img" role="img" aria-label="Handmade bracelets and phone charms"></div>
+    </section>
 
-    <footer>
-        <p>&copy; 2026 Peownie Charms</p>
-    </footer>
+    <section class="strip">
+      <span>Made by hand</span>
+      <span>Little details, big love</span>
+      <span>Made in Malaysia</span>
+    </section>
 
-    <script src="assets/js/main.js"></script>
+    <section class="shop" id="shop">
+      <div class="shop-head">
+        <h2>The good stuff</h2>
+        <p>Thoughtful little pieces, made for you and your everyday.</p>
+      </div>
+
+      <div class="toolbar">
+        <div class="pills" id="pills"></div>
+        <input type="search" id="search" placeholder="Find a little something" aria-label="Search products">
+      </div>
+
+      <div class="grid" id="grid" aria-live="polite"></div>
+    </section>
+
+    <section class="story" id="story">
+      <h2>Our story</h2>
+      <p>Every piece is strung by hand in Malaysia, one little bead at a time.</p>
+    </section>
+  </main>
+
+  <footer class="footer">&copy; <span id="year"></span> Peownie. Made with love.</footer>
+
+  <!-- Product modal -->
+  <div class="overlay" id="modalOverlay" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <button class="close" id="modalClose" aria-label="Close">&times;</button>
+      <div class="modal-img" id="modalImg"></div>
+      <div class="modal-body" id="modalBody"></div>
+    </div>
+  </div>
+
+  <!-- Bag drawer -->
+  <div class="overlay" id="drawerOverlay" hidden>
+    <aside class="drawer" role="dialog" aria-modal="true" aria-labelledby="drawerTitle">
+      <button class="close" id="drawerClose" aria-label="Close">&times;</button>
+      <p class="eyebrow">Your little treasures</p>
+      <h2 id="drawerTitle">Your bag <em id="drawerCount">(0)</em></h2>
+      <div class="drawer-items" id="drawerItems"></div>
+      <div class="drawer-foot">
+        <div class="subtotal"><span>Subtotal</span><strong id="subtotal">RM 0.00</strong></div>
+        <p class="note" id="checkoutNote">Checkout is not available yet.</p>
+        <button class="btn full" id="continueBtn">Continue browsing</button>
+      </div>
+    </aside>
+  </div>
+
+  <div class="toast" id="toast" role="status" hidden></div>
+
+  <script src="./assets/JS/main.js"></script>
+  <script src="./assets/JS/config.js"></script>
+  <script src="./assets/JS/api.js"></script>
+  <script src="./assets/JS/app.js"></script>
 </body>
 </html>
