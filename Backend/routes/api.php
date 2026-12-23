@@ -15,4 +15,4 @@ Route::get('/products', [ProductController::class, 'index']);
 Route::get('/products/{product}', [ProductController::class, 'show']);
 
 //try ping connection between FE and BE
-Route::get('/ping',fn() => response->json(['message' => 'PingPong!']));
+Route::get('/ping',fn() => response()->json(['message' => 'PingPong!']));
