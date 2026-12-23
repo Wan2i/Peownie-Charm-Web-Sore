@@ -1,8 +1,12 @@
 <?php
 
-class Product
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Model;
+
+class Product extends Model
 {
-    public function getAllProducts(): array
+   /**  public function getAllProducts(): array
     {
         return [
             [
@@ -16,5 +20,15 @@ class Product
                 "price" => 12.00
             ]
         ];
+    }*/
+
+    protected $table = 'products';
+    protected $primaryKey = 'product_id';
+
+    protected $fillable = ['category_id', 'name', 'image', 'description', 'base_price', 'is_active'];
+
+    public function variants()
+    {
+        return $this->hasMany(ProductVariant::class, 'product_id', 'product_id');
     }
 }
