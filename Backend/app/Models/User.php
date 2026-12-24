@@ -15,22 +15,15 @@ use Laravel\Sanctum\HasApiTokens;
 #[Hidden(['password', 'remember_token'])]
 class User extends Authenticatable
 {
-    use HasApiTokens;
-
     protected $table = 'users';
     protected $primaryKey = 'user_id';
-    const UPDATED_AT = null;                 // you only have created_at
-
+    public $timestamps = false;                 // created_at is filled by the DB default
     protected $fillable = ['name', 'email', 'password_hash', 'role_id'];
     protected $hidden = ['password_hash'];
 
-    public function getAuthPassword()
-    {
-        return $this->password_hash;
-    }
+    public function getAuthPassword() { return $this->password_hash; }
 
-    public function isAdmin(): bool
-    {
-        return $this->role_id === 2;
+    public function role() {
+        return $this->belongsTo(UserRole::class, 'role_id', 'role_id');
     }
 }
