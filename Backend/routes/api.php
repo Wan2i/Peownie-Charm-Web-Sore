@@ -7,6 +7,10 @@ use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\ProductController;
 use App\Http\Controllers\Api\CartController;
 
+use App\Http\Controllers\Api\CheckoutController;
+use App\Http\Controllers\Api\PaymentController;
+use App\Http\Controllers\Api\OrderController;
+
 Route::get('/user', function (Request $request) {
     return $request->user();
 })->middleware('auth:sanctum');
@@ -37,11 +41,21 @@ Route::middleware(['auth.token'])->group(function () {
     Route::middleware(['role:admin'])->group(function () {
         Route::get('/ping', fn() => response()->json(['message' => 'Admin PingPong!']));
     });
+
+    Route::get('/orders', [OrderController::class, 'index']);
 });
 
 Route::middleware(['auth.token:optional'])->group(function () {
+    //cart routes
     Route::get('/cart', [CartController::class, 'show']);
     Route::post('/cart/items', [CartController::class, 'add']);
     Route::patch('/cart/items/{variantId}', [CartController::class, 'update']);
     Route::delete('/cart/items/{variantId}', [CartController::class, 'remove']);
+
+    //checkout routes
+    Route::post('/checkout', [CheckoutController::class, 'store'])->middleware('throttle:10,1');
+    Route::get('/orders/{order}', [OrderController::class, 'show']);
 });
+
+//ToyyibPay callback route. No auth, because ToyyibPay can't know our API token.
+Route::post('/payment/toyyibpay/callback', [PaymentController::class, 'toyyibpayCallback']);   
