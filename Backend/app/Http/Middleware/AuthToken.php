@@ -16,7 +16,7 @@ class AuthToken
      *
      * @param  Closure(Request): (Response)  $next
      */
-    public function handle(Request $request, Closure $next): Response
+    public function handle(Request $request, Closure $next, ?String $mode=null): Response
     {
         $plain = $request->bearerToken();
 
@@ -35,7 +35,12 @@ class AuthToken
         }
 
         if(! $user){
-            return response()->json(['message'=>'Unauthorized'], 401);
+            if($mode === 'optional'){
+                return $next($request);
+            } else{
+                return response()->json(['message'=>'Unauthenticated'], 401);
+            }
+        //return response()->json(['message'=>'Unauthorized'], 401);
         }
 
         Auth::setUser($user);
