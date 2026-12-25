@@ -15,5 +15,12 @@ class Product extends Model
 
     public function variants() {return $this->hasMany(ProductVariant::class, 'product_id', 'product_id');}
 
+    public function getImageUrl(): ?string{
+        if(! $this->image){
+            return null;
+        }
+        return Illuminate\Support\Str::startsWith($this->image, ['http://', 'https://']) ? $this->image : asset('storage/' . $this->image);
+    }
+
     //public function getRouteKeyName() { return 'product_id'; }
 }

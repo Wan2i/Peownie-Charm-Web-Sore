@@ -3,13 +3,13 @@
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Api\AuthController;
+// routes/api.php
+use App\Http\Controllers\Api\ProductController;
+use App\Http\Controllers\Api\CartController;
 
 Route::get('/user', function (Request $request) {
     return $request->user();
 })->middleware('auth:sanctum');
-
-// routes/api.php
-use App\Http\Controllers\Api\ProductController;
 
 Route::get('categories', fn() => response()->json(['data' =>
         Category::orderBy('name')->get()->map(fn ($c) => [
@@ -37,4 +37,11 @@ Route::middleware(['auth.token'])->group(function () {
     Route::middleware(['role:admin'])->group(function () {
         Route::get('/ping', fn() => response()->json(['message' => 'Admin PingPong!']));
     });
+});
+
+Route::middleware(['auth.token:optional'])->group(function () {
+    Route::get('/cart', [CartController::class, 'show']);
+    Route::post('/cart/items', [CartController::class, 'add']);
+    Route::patch('/cart/items/{variantId}', [CartController::class, 'update']);
+    Route::delete('/cart/items/{variantId}', [CartController::class, 'remove']);
 });
