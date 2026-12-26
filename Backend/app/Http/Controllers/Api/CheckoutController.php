@@ -32,7 +32,13 @@ class CheckoutController
 
         // Same key = same click sent twice: return the order we already made.
         if ($existing = OrderDetail::where('idempotency_key', $data['idempotency_key'])->first()) {
-            return $this->response(Order::find($existing->order_id), $existing, $toyyibPay);
+            $existingOrder = Order::find($existing->order_id);
+            if ($existingOrder->orderstatus_id === Order::CANCELLED || !$existing->payment_ref) {
+                return response()->json(['message' => 'This checkout attempt is expired. Please try again.'], 409);
+
+            }
+
+            return $this->response($existingOrder, $existing, $toyyibPay);
         }
 
         $cart = $this->cart($request);
@@ -124,6 +130,7 @@ class CheckoutController
         } catch (\Throwable $e) {
             report($e);
             $orders->cancel($order);          // give the stock back
+            $cart->update(['status' => 0]);   // back to active
             return response()->json(['message' => 'Payment service is unavailable. Please try again.'], 502);
         }
 
