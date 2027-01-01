@@ -229,6 +229,8 @@ label { display: block; margin-bottom: 8px; font: 15px var(--serif); color: #111
     </section>
   </main>
 
+  <script src="../assets/JS/config.js"></script>
+  <script src="../assets/JS/auth.js"></script>
   <script>
 const form = document.getElementById('login-form');
 const emailInput = document.getElementById('email');
@@ -236,9 +238,6 @@ const passwordInput = document.getElementById('password');
 const message = document.getElementById('message');
 const button = form.querySelector('.submit-btn');
 const buttonText = form.querySelector('.btn-text');
-
-// Set this to your backend login endpoint, e.g. '/api/login'
-const LOGIN_URL = '';
 
 function showMessage(text, success = false) {
   message.textContent = text;
@@ -279,33 +278,16 @@ form.addEventListener('submit', async event => {
   showMessage('');
   if (!validate()) return;
 
-  if (!LOGIN_URL) {
-    showMessage('Form is valid. Connect LOGIN_URL to your backend to sign in.', true);
-    return;
-  }
-
   button.disabled = true;
   buttonText.textContent = 'Signing in…';
 
   try {
-    const response = await fetch(LOGIN_URL, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        email: emailInput.value.trim(),
-        password: passwordInput.value
-      })
-    });
-
-    if (!response.ok) {
-      showMessage(response.status === 401
-        ? 'Email or password is incorrect.'
-        : 'Sign in failed. Please try again.');
-      return;
-    }
-    window.location.href = 'home.html'; // change to your page after login
+    await auth.login(emailInput.value.trim(), passwordInput.value);
+    window.location.href = 'products.html';
   } catch (error) {
-    showMessage('Could not connect. Check your internet and try again.');
+    showMessage(error.status === 401 ? 'Email or password is incorrect.'
+      : error.status === 429 ? 'Too many attempts. Wait a minute.'
+      : 'Sign in failed. Please try again.');
   } finally {
     button.disabled = false;
     buttonText.textContent = 'Sign in to your account';

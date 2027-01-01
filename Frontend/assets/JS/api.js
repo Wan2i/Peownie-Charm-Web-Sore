@@ -46,6 +46,7 @@
         'Accept': 'application/json',
         'Content-Type': 'application/json',
         'X-Cart-Token': getCartToken(),
+        ...(window.auth.getToken() && { 'Authorization': 'Bearer ' + window.auth.getToken() }),
         ...(options.headers || {}),
       },
     });

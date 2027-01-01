@@ -128,13 +128,14 @@
     </div>
   </main>
 
+  <script src="../assets/JS/config.js"></script>
+  <script src="../assets/JS/auth.js"></script>
   <script>
-    const API_URL = 'http://localhost:8000/api';
-    const token = localStorage.getItem('peownie_admin_token');
+    const { API_URL } = window.PEOWNIE_CONFIG;
     let products = [];
 
     function goToLogin() {
-      localStorage.removeItem('peownie_admin_token');
+      auth.clear();
       window.location.href = 'admin_login.html';
     }
 
@@ -151,21 +152,13 @@
     }
 
     async function start() {
-      if (!token) {
+      if (!auth.getToken()) {
         goToLogin();
         return;
       }
       const status = document.getElementById('status');
       try {
-        const me = await fetch(API_URL + '/me', {
-          headers: { 'Accept': 'application/json', 'Authorization': 'Bearer ' + token }
-        });
-        if (me.status === 401) {
-          goToLogin();
-          return;
-        }
-        if (!me.ok) throw new Error('Could not check your account.');
-        const user = (await me.json()).data;
+        const user = await auth.me();
         if (user.role !== 'admin') {
           goToLogin();
           return;
@@ -182,6 +175,7 @@
         document.getElementById('dashboard').hidden = false;
         status.textContent = 'Welcome, ' + user.name + '.';
       } catch (error) {
+        if (error.status === 401) return goToLogin();
         status.textContent = error.message + ' Is Laravel running?';
       }
     }
@@ -193,10 +187,7 @@
 
     document.getElementById('logout').addEventListener('click', async function () {
       try {
-        await fetch(API_URL + '/logout', {
-          method: 'POST',
-          headers: { 'Accept': 'application/json', 'Authorization': 'Bearer ' + token }
-        });
+        await auth.logout();
       } finally {
         goToLogin();
       }

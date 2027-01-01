@@ -1,0 +1,290 @@
+diff --git a/Backend/config/cors.php b/Backend/config/cors.php
+index 234e805..c092389 100644
+--- a/Backend/config/cors.php
++++ b/Backend/config/cors.php
+@@ -20,7 +20,7 @@
+     'allowed_methods' => ['*'],
+ 
+     'allowed_origins' => [
+-        env('FRONTEND_URL', ['http://localhost:3000', 'http://127.0.0.1:3000', 'http://192.168.56.1:3000']),
++        ...explode(',', env('FRONTEND_URL', 'http://localhost:3000,http://127.0.0.1:3000,http://192.168.56.1:3000')),
+     ],
+ 
+     'allowed_origins_patterns' => [],
+diff --git a/Backend/routes/api.php b/Backend/routes/api.php
+index 2d9d2f3..bcb7a51 100644
+--- a/Backend/routes/api.php
++++ b/Backend/routes/api.php
+@@ -44,7 +44,7 @@
+ 
+     //use later for admin function access like put delete add etc.
+     Route::middleware(['role:admin'])->group(function () {
+-        Route::get('/ping', fn() => response()->json(['message' => 'Admin PingPong!']));
++        // admin routes live in the /admin group below
+     });
+ 
+     Route::get('/orders', [OrderController::class, 'index']);
+diff --git a/Frontend/assets/JS/api.js b/Frontend/assets/JS/api.js
+index bd07a33..0cfc99f 100644
+--- a/Frontend/assets/JS/api.js
++++ b/Frontend/assets/JS/api.js
+@@ -46,6 +46,7 @@
+         'Accept': 'application/json',
+         'Content-Type': 'application/json',
+         'X-Cart-Token': getCartToken(),
++        ...(window.auth.getToken() && { 'Authorization': 'Bearer ' + window.auth.getToken() }),
+         ...(options.headers || {}),
+       },
+     });
+diff --git a/Frontend/assets/JS/auth.js b/Frontend/assets/JS/auth.js
+new file mode 100644
+index 0000000..a99e807
+--- /dev/null
++++ b/Frontend/assets/JS/auth.js
+@@ -0,0 +1,41 @@
++/* auth.js: the ONLY file that reads or writes the auth token. Load after config.js. */
++(function () {
++  const KEY = 'peownie_token';
++  const { API_URL } = window.PEOWNIE_CONFIG;
++
++  const getToken = () => localStorage.getItem(KEY);
++  const clear = () => localStorage.removeItem(KEY);
++
++  async function request(path, { method = 'GET', body } = {}) {
++    const token = getToken();
++    const res = await fetch(API_URL + path, {
++      method,
++      headers: {
++        'Accept': 'application/json',
++        ...(body && { 'Content-Type': 'application/json' }),
++        ...(token && { 'Authorization': 'Bearer ' + token }),
++      },
++      body: body && JSON.stringify(body),
++    });
++    const json = await res.json().catch(() => ({}));
++    if (!res.ok) {
++      if (res.status === 401) clear(); // dead or expired token
++      throw Object.assign(new Error(json.message || 'Request failed.'), { status: res.status });
++    }
++    return json.data;
++  }
++
++  async function login(email, password) {
++    clear();
++    const { token, user } = await request('/login', { method: 'POST', body: { email, password } });
++    localStorage.setItem(KEY, token);
++    return user;
++  }
++
++  async function logout() {
++    try { await request('/logout', { method: 'POST' }); }
++    finally { clear(); }
++  }
++
++  window.auth = { getToken, clear, login, logout, me: () => request('/me') };
++})();
+diff --git a/Frontend/index.html b/Frontend/index.html
+index dd94e0e..52e7058 100644
+--- a/Frontend/index.html
++++ b/Frontend/index.html
+@@ -99,6 +99,7 @@
+ 
+   <!--<script src="./assets/JS/main.js"></script> main file script belum guna-->
+   <script src="./assets/JS/config.js"></script>
++  <script src="./assets/JS/auth.js"></script>
+   <script src="./assets/JS/api.js"></script>
+   <script src="./assets/JS/app.js"></script>
+ </body>
+diff --git a/Frontend/pages/admin_dashboard.html b/Frontend/pages/admin_dashboard.html
+index c651073..b147f85 100644
+--- a/Frontend/pages/admin_dashboard.html
++++ b/Frontend/pages/admin_dashboard.html
+@@ -128,13 +128,14 @@
+     </div>
+   </main>
+ 
++  <script src="../assets/JS/config.js"></script>
++  <script src="../assets/JS/auth.js"></script>
+   <script>
+-    const API_URL = 'http://localhost:8000/api';
+-    const token = localStorage.getItem('peownie_admin_token');
++    const { API_URL } = window.PEOWNIE_CONFIG;
+     let products = [];
+ 
+     function goToLogin() {
+-      localStorage.removeItem('peownie_admin_token');
++      auth.clear();
+       window.location.href = 'admin_login.html';
+     }
+ 
+@@ -151,21 +152,13 @@
+     }
+ 
+     async function start() {
+-      if (!token) {
++      if (!auth.getToken()) {
+         goToLogin();
+         return;
+       }
+       const status = document.getElementById('status');
+       try {
+-        const me = await fetch(API_URL + '/me', {
+-          headers: { 'Accept': 'application/json', 'Authorization': 'Bearer ' + token }
+-        });
+-        if (me.status === 401) {
+-          goToLogin();
+-          return;
+-        }
+-        if (!me.ok) throw new Error('Could not check your account.');
+-        const user = (await me.json()).data;
++        const user = await auth.me();
+         if (user.role !== 'admin') {
+           goToLogin();
+           return;
+@@ -182,6 +175,7 @@
+         document.getElementById('dashboard').hidden = false;
+         status.textContent = 'Welcome, ' + user.name + '.';
+       } catch (error) {
++        if (error.status === 401) return goToLogin();
+         status.textContent = error.message + ' Is Laravel running?';
+       }
+     }
+@@ -193,10 +187,7 @@
+ 
+     document.getElementById('logout').addEventListener('click', async function () {
+       try {
+-        await fetch(API_URL + '/logout', {
+-          method: 'POST',
+-          headers: { 'Accept': 'application/json', 'Authorization': 'Bearer ' + token }
+-        });
++        await auth.logout();
+       } finally {
+         goToLogin();
+       }
+diff --git a/Frontend/pages/admin_login.html b/Frontend/pages/admin_login.html
+index b236224..95a4d80 100644
+--- a/Frontend/pages/admin_login.html
++++ b/Frontend/pages/admin_login.html
+@@ -252,6 +252,8 @@ label { color: #fdf6f7; }
+     </section>
+   </main>
+ 
++  <script src="../assets/JS/config.js"></script>
++  <script src="../assets/JS/auth.js"></script>
+   <script>
+ const form = document.getElementById('login-form');
+ const emailInput = document.getElementById('email');
+@@ -260,9 +262,6 @@ const message = document.getElementById('message');
+ const button = form.querySelector('.submit-btn');
+ const buttonText = form.querySelector('.btn-text');
+ 
+-// Set this to your backend login endpoint, e.g. '/api/login'
+-const LOGIN_URL = '';
+-
+ function showMessage(text, success = false) {
+   message.textContent = text;
+   message.classList.toggle('success', success);
+@@ -302,33 +301,21 @@ form.addEventListener('submit', async event => {
+   showMessage('');
+   if (!validate()) return;
+ 
+-  if (!LOGIN_URL) {
+-    showMessage('Form is valid. Connect LOGIN_URL to your backend to sign in.', true);
+-    return;
+-  }
+-
+   button.disabled = true;
+   buttonText.textContent = 'Signing in…';
+ 
+   try {
+-    const response = await fetch(LOGIN_URL, {
+-      method: 'POST',
+-      headers: { 'Content-Type': 'application/json' },
+-      body: JSON.stringify({
+-        email: emailInput.value.trim(),
+-        password: passwordInput.value
+-      })
+-    });
+-
+-    if (!response.ok) {
+-      showMessage(response.status === 401
+-        ? 'Email or password is incorrect.'
+-        : 'Sign in failed. Please try again.');
++    const user = await auth.login(emailInput.value.trim(), passwordInput.value);
++    if (user.role !== 'admin') {
++      await auth.logout();
++      showMessage('This account has no studio access.');
+       return;
+     }
+-    window.location.href = 'admin-dashboard.html'; // change to your page after login
++    window.location.href = 'admin_dashboard.html';
+   } catch (error) {
+-    showMessage('Could not connect. Check your internet and try again.');
++    showMessage(error.status === 401 ? 'Email or password is incorrect.'
++      : error.status === 429 ? 'Too many attempts. Wait a minute.'
++      : 'Sign in failed. Please try again.');
+   } finally {
+     button.disabled = false;
+     buttonText.textContent = 'Enter the studio';
+diff --git a/Frontend/pages/user_login.html b/Frontend/pages/user_login.html
+index 7f36216..2ea1c50 100644
+--- a/Frontend/pages/user_login.html
++++ b/Frontend/pages/user_login.html
+@@ -229,6 +229,8 @@ label { display: block; margin-bottom: 8px; font: 15px var(--serif); color: #111
+     </section>
+   </main>
+ 
++  <script src="../assets/JS/config.js"></script>
++  <script src="../assets/JS/auth.js"></script>
+   <script>
+ const form = document.getElementById('login-form');
+ const emailInput = document.getElementById('email');
+@@ -237,9 +239,6 @@ const message = document.getElementById('message');
+ const button = form.querySelector('.submit-btn');
+ const buttonText = form.querySelector('.btn-text');
+ 
+-// Set this to your backend login endpoint, e.g. '/api/login'
+-const LOGIN_URL = '';
+-
+ function showMessage(text, success = false) {
+   message.textContent = text;
+   message.classList.toggle('success', success);
+@@ -279,33 +278,16 @@ form.addEventListener('submit', async event => {
+   showMessage('');
+   if (!validate()) return;
+ 
+-  if (!LOGIN_URL) {
+-    showMessage('Form is valid. Connect LOGIN_URL to your backend to sign in.', true);
+-    return;
+-  }
+-
+   button.disabled = true;
+   buttonText.textContent = 'Signing in…';
+ 
+   try {
+-    const response = await fetch(LOGIN_URL, {
+-      method: 'POST',
+-      headers: { 'Content-Type': 'application/json' },
+-      body: JSON.stringify({
+-        email: emailInput.value.trim(),
+-        password: passwordInput.value
+-      })
+-    });
+-
+-    if (!response.ok) {
+-      showMessage(response.status === 401
+-        ? 'Email or password is incorrect.'
+-        : 'Sign in failed. Please try again.');
+-      return;
+-    }
+-    window.location.href = 'home.html'; // change to your page after login
++    await auth.login(emailInput.value.trim(), passwordInput.value);
++    window.location.href = 'products.html';
+   } catch (error) {
+-    showMessage('Could not connect. Check your internet and try again.');
++    showMessage(error.status === 401 ? 'Email or password is incorrect.'
++      : error.status === 429 ? 'Too many attempts. Wait a minute.'
++      : 'Sign in failed. Please try again.');
+   } finally {
+     button.disabled = false;
+     buttonText.textContent = 'Sign in to your account';

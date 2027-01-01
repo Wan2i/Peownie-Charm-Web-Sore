@@ -44,7 +44,7 @@ Route::middleware(['auth.token'])->group(function () {
 
     //use later for admin function access like put delete add etc.
     Route::middleware(['role:admin'])->group(function () {
-        Route::get('/ping', fn() => response()->json(['message' => 'Admin PingPong!']));
+        // admin routes live in the /admin group below
     });
 
     Route::get('/orders', [OrderController::class, 'index']);
