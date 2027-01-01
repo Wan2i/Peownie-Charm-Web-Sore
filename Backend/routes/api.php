@@ -2,6 +2,8 @@
 
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Str;
+use App\Models\Category;
 use App\Http\Controllers\Api\AuthController;
 // routes/api.php
 use App\Http\Controllers\Api\ProductController;

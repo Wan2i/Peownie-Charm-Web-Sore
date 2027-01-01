@@ -25,53 +25,53 @@ body { font-family: var(--sans); background: var(--blush); color: var(--ink); }
 svg { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 
 .announcement {
-  min-height: 38px;
-  padding: 10px 16px;
+  min-height: 42px;
+  padding: 12px 16px;
   background: #7f354a;
   color: #fff;
   text-align: center;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 700;
   letter-spacing: 1px;
 }
 
 .navbar {
-  height: 86px;
-  padding: 18px 64px 0;
+  height: 96px;
+  padding: 20px 6vw 0;
   background: var(--cream);
 }
 
 .logo { display: inline-block; color: var(--wine); text-decoration: none; }
-.logo-name { display: block; font: 27px/1.1 "Young Serif", Georgia, serif; }
-.logo-name sup { font-size: 14px; line-height: 0; margin-left: 2px; }
-.logo-tag { display: block; font-size: 5px; font-weight: 700; letter-spacing: 1.7px; margin-top: 3px; }
+.logo-name { display: block; font: 32px/1.1 "Young Serif", Georgia, serif; }
+.logo-name sup { font-size: 16px; line-height: 0; margin-left: 2px; }
+.logo-tag { display: block; font-size: 7px; font-weight: 700; letter-spacing: 1.7px; margin-top: 4px; }
 
 .hero {
   display: flex;
   justify-content: center;
   align-items: flex-start;
-  gap: 70px;
-  min-height: 474px;
-  padding: 66px 40px 45px;
+  gap: clamp(36px, 5vw, 90px);
+  min-height: 570px;
+  padding: 80px 48px 56px;
 }
 
 /* Left side */
-.intro { padding-top: 122px; }
-.intro h1 { font: 700 60px/1 var(--serif); white-space: nowrap; }
-.intro h1 em { display: block; color: var(--wine); font-size: 52px; line-height: 1.15; }
+.intro { padding-top: 135px; }
+.intro h1 { font: 700 72px/1 var(--serif); white-space: nowrap; }
+.intro h1 em { display: block; color: var(--wine); font-size: 62px; line-height: 1.15; }
 
 .admin-pill {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  width: 182px;
-  height: 33px;
-  margin: 24px 0 0 76px;
-  padding: 0 6px 0 20px;
+  width: 220px;
+  height: 42px;
+  margin: 30px 0 0 88px;
+  padding: 0 8px 0 24px;
   border-radius: 20px;
   background: var(--grey-blue);
   color: var(--wine);
-  font: 700 17px var(--serif);
+  font: 700 20px var(--serif);
   text-decoration: none;
   transition: transform .2s;
 }
@@ -79,20 +79,20 @@ svg { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; 
 .admin-arrow {
   display: grid;
   place-items: center;
-  width: 25px;
-  height: 25px;
+  width: 32px;
+  height: 32px;
   border-radius: 50%;
   background: var(--wine);
   color: #fff;
 }
-.admin-arrow svg { width: 16px; stroke-width: 3.5; }
+.admin-arrow svg { width: 19px; stroke-width: 3.5; }
 
 /* Card with scooped corners */
 .card {
-  --r: 37px;
-  flex: 0 1 449px;
-  min-height: 363px;
-  padding: 24px 39px 18px 29px;
+  --r: 44px;
+  flex: 0 1 540px;
+  min-height: 430px;
+  padding: 32px 48px 24px 36px;
   background:
     radial-gradient(circle at 0 0, transparent var(--r), #fff calc(var(--r) + .5px)) 0 0,
     radial-gradient(circle at 100% 0, transparent var(--r), #fff calc(var(--r) + .5px)) 100% 0,
@@ -105,37 +105,37 @@ svg { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; 
 .card-label {
   display: flex;
   align-items: center;
-  gap: 8px;
-  padding-left: 12px;
+  gap: 10px;
+  padding-left: 14px;
   color: var(--wine);
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 700;
   letter-spacing: .6px;
 }
-.card-label svg { width: 16px; height: 16px; }
+.card-label svg { width: 19px; height: 19px; }
 
-.card h2 { margin: 14px 0 0 3px; font: 700 24px/1.15 var(--serif); }
-.card h2 em { display: block; color: var(--wine); font-size: 25px; }
-.subtitle { margin: 13px 0 18px 3px; font-size: 12px; color: #6f686a; }
+.card h2 { margin: 18px 0 0 4px; font: 700 30px/1.15 var(--serif); }
+.card h2 em { display: block; color: var(--wine); font-size: 31px; }
+.subtitle { margin: 15px 0 22px 4px; font-size: 15px; color: #6f686a; }
 
-label { display: block; margin-bottom: 6px; font: 12px var(--serif); color: #111; }
+label { display: block; margin-bottom: 8px; font: 15px var(--serif); color: #111; }
 
 .field {
   display: flex;
   align-items: center;
-  gap: 10px;
-  height: 27px;
-  margin-bottom: 7px;
-  padding: 0 10px;
+  gap: 12px;
+  height: 40px;
+  margin-bottom: 12px;
+  padding: 0 14px;
   border: 1px solid var(--line);
 }
-.field svg { flex: none; width: 14px; height: 14px; color: var(--wine); }
+.field svg { flex: none; width: 18px; height: 18px; color: var(--wine); }
 .field input {
   width: 100%;
   border: 0;
   outline: 0;
   background: transparent;
-  font: 12px var(--serif);
+  font: 15px var(--serif);
   color: var(--ink);
 }
 .field input::placeholder { color: #a2969a; }
@@ -147,33 +147,33 @@ label { display: block; margin-bottom: 6px; font: 12px var(--serif); color: #111
   align-items: center;
   justify-content: space-between;
   width: 100%;
-  height: 38px;
-  margin-top: 16px;
-  padding: 0 11px;
+  height: 48px;
+  margin-top: 20px;
+  padding: 0 14px;
   border: 0;
   background: var(--wine);
   color: #fff;
-  font: 700 12px var(--sans);
+  font: 700 15px var(--sans);
   cursor: pointer;
 }
-.submit-btn svg { width: 26px; height: 16px; stroke-width: 2.5; transition: transform .2s; }
+.submit-btn svg { width: 32px; height: 20px; stroke-width: 2.5; transition: transform .2s; }
 .submit-btn:hover { background: #6f2a3e; }
 .submit-btn:hover svg { transform: translateX(4px); }
 .submit-btn:focus-visible, .admin-pill:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
 .submit-btn:disabled { opacity: .7; cursor: wait; }
 
-.message { min-height: 18px; margin-top: 5px; font-size: 11px; color: #c62828; }
+.message { min-height: 22px; margin-top: 7px; font-size: 13px; color: #c62828; }
 .message.success { color: #2e7d32; }
-.divider { height: 3px; margin: 2px 15px 0 25px; background: var(--line); }
+.divider { height: 3px; margin: 3px 18px 0 28px; background: var(--line); }
 
-@media (max-width: 900px) {
-  .navbar { padding-left: 24px; }
-  .hero { flex-direction: column; align-items: center; padding: 40px 20px; }
+@media (max-width: 1100px) {
+  .navbar { padding-left: 28px; }
+  .hero { flex-direction: column; align-items: center; padding: 48px 24px; }
   .intro { padding-top: 0; text-align: center; }
-  .intro h1 { font-size: clamp(36px, 11vw, 60px); }
+  .intro h1 { font-size: clamp(42px, 8vw, 72px); }
   .intro h1 em { font-size: .87em; }
-  .admin-pill { margin: 24px auto 0; }
-  .card { flex: none; width: 100%; max-width: 449px; }
+  .admin-pill { margin: 30px auto 0; }
+  .card { flex: none; width: 100%; max-width: 540px; }
 }
   </style>
 </head>
@@ -181,7 +181,7 @@ label { display: block; margin-bottom: 6px; font: 12px var(--serif); color: #111
   <div class="announcement">a little charm for your everyday &nbsp;·&nbsp; handmade with love in Malaysia</div>
 
   <header class="navbar">
-    <a href="#" class="logo">
+    <a href="../index.html" class="logo">
       <span class="logo-name">peownie<sup>*</sup></span>
       <span class="logo-tag">CHARMS &amp; LITTLE THINGS</span>
     </a>
@@ -190,7 +190,7 @@ label { display: block; margin-bottom: 6px; font: 12px var(--serif); color: #111
   <main class="hero">
     <section class="intro">
       <h1>Two doors.<em>one little shop.</em></h1>
-      <a href="peownie-admin-login.html" class="admin-pill">
+      <a href="admin_login.html" class="admin-pill">
         <span>Admin, <em>studio.</em></span>
         <span class="admin-arrow">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 5l7 7-7 7"/></svg>
