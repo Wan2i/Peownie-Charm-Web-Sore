@@ -11,10 +11,13 @@ use App\Http\Controllers\Api\CheckoutController;
 use App\Http\Controllers\Api\PaymentController;
 use App\Http\Controllers\Api\OrderController;
 
-Route::get('/user', function (Request $request) {
+//admin
+use App\Http\Controllers\Api\AdminProductController;
+
+/**Route::get('/user', function (Request $request) {
     return $request->user();
 })->middleware('auth:sanctum');
-
+**/
 Route::get('categories', fn() => response()->json(['data' =>
         Category::orderBy('name')->get()->map(fn ($c) => [
             'category_id' => $c->category_id, 'name' => $c->name, 'slug' => Str::slug($c->name),
@@ -58,4 +61,15 @@ Route::middleware(['auth.token:optional'])->group(function () {
 });
 
 //ToyyibPay callback route. No auth, because ToyyibPay can't know our API token.
-Route::post('/payment/toyyibpay/callback', [PaymentController::class, 'toyyibpayCallback']);   
+Route::post('/payments/toyyibpay/callback', [PaymentController::class, 'toyyibpayCallback']);
+
+//Admin
+Route::middleware(['auth.token', 'role:admin'])->prefix('admin')->group(function () {
+    Route::get('/ping', fn () => response()->json(['message' => 'hello admin']));
+    Route::get('/products', [AdminProductController::class, 'index']);
+    Route::post('/products', [AdminProductController::class, 'store']);
+    Route::post('/products/{product}', [AdminProductController::class, 'update']);   // POST so image upload works
+    Route::post('/products/{product}/variants', [AdminProductController::class, 'storeVariant']);
+    Route::patch('/variants/{variant}', [AdminProductController::class, 'updateVariant']);
+    Route::post('/variants/{variant}/stock', [AdminProductController::class, 'adjustStock']);
+});
