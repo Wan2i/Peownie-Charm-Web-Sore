@@ -493,7 +493,7 @@
 
       try {
         await auth.login(emailInput.value.trim(), passwordInput.value);
-        window.location.href = 'products.html';
+        window.location.href = '../index.html';
       } catch (error) {
         showMessage(error.status === 401 ? 'Email or password is incorrect.'
           : error.status === 429 ? 'Too many attempts. Wait a minute.'

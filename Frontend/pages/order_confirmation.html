@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Order confirmation | Peownie</title>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@700&family=Lato:wght@400;700&family=PT+Serif:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../assets/css/style.css">
+  <link rel="stylesheet" href="../assets/css/checkout.css">
+</head>
+<body>
+  <header class="top">
+    <a class="logo" href="index.html">peownie<span>Charms &amp; little things</span></a>
+    <nav><a href="index.html#shop">Bracelets</a><a href="index.html#shop">Keychains</a><a href="index.html#story">Our story</a></nav>
+    <div class="right"><a href="pages/user_login.html">Sign in</a><a href="index.html#shop">Bag(<span id="count">0</span>)</a></div>
+  </header>
+  <main class="confirm">
+    <p class="eyebrow" id="eyebrow"></p>
+    <h1 id="title">Checking your payment…</h1>
+    <p id="message"></p>
+    <div class="card" id="receipt" hidden></div>
+    <div class="buttons">
+      <button class="btn" id="pdf" hidden>Download PDF</button>
+      <a class="btn" id="paynow" hidden>Pay now</a>
+      <a class="btn" href="../index.html">Continue Shopping</a>
+    </div>
+  </main>
+  <script src="../assets/JS/config.js"></script>
+  <script src="../assets/JS/auth.js"></script>
+  <script src="../assets/JS/api.js"></script>
+  <script>
+    const $ = (id) => document.getElementById(id);
+    const money = (c) => 'RM ' + (c / 100).toFixed(2);
+    const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    const thumb = (url) => `<div class="thumb"${url ? ` style="background-image:url('${encodeURI(url)}')"` : ''}></div>`;
+    const saved = JSON.parse(localStorage.getItem('peownie_last_order') || 'null');
+    const id = new URLSearchParams(location.search).get('order_id') || saved?.id;
+    $('pdf').addEventListener('click', () => window.print());   // choose "Save as PDF"
+
+    (async () => {
+      if (!id) { $('title').textContent = 'No recent order found'; return; }
+      try {
+        const o = await api.getOrder(id, saved?.email || '');
+        const paid = o.payment_status === 'paid' && o.status !== 'Cancelled';
+        const date = new Date(String(o.created_at).slice(0, 10) + 'T00:00')
+          .toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
+        $('eyebrow').textContent = paid ? "✦ IT'S ALREADY YOURS!" : '✦ ORDER #' + o.order_id;
+        $('title').textContent = paid ? 'Order Confirmed!' : o.status === 'Cancelled' ? 'Order Cancelled' : 'Payment Pending';
+        $('message').textContent = paid ? 'Thank you for your order! Your treasure is being prepared.'
+          : o.status === 'Cancelled' ? 'This order was cancelled.' : 'We have not received your payment yet.';
+        $('receipt').innerHTML = `
+          <p>Order #${o.order_id} · Date : ${date}</p>
+          <h2>Customer Details</h2>
+          <p>${esc(o.delivery.recipient_name)}<br>${esc(o.delivery.phone)}<br>${esc(o.delivery.address)}</p>
+          <h2>Payment Method</h2><p>Online Banking (FPX)</p>
+          <h2>Order Summary</h2>
+          ${o.items.map((i) => `
+            <div class="item">
+              ${thumb(i.image_url)}
+              <div><small>${esc(i.category)}</small><h3>${esc(i.name)}</h3><span>Quantity: ${i.quantity}</span></div>
+              <div class="price">${money(i.line_total_cents)}</div>
+            </div>`).join('')}
+          <div class="sum"><span>Subtotal</span><span>${money(o.subtotal_cents)}</span></div>
+          <div class="sum"><span>Delivery</span><span>${money(o.delivery_fee_cents)}</span></div>
+          <div class="sum bold"><span>${paid ? 'Total Paid' : 'Total'}</span><span>${money(o.total_cents)}</span></div>`;
+        $('receipt').hidden = false;
+        $('pdf').hidden = !paid;
+        if (o.payment_url) { $('paynow').href = o.payment_url; $('paynow').hidden = false; }
+      } catch (err) {
+        $('title').textContent = "We couldn't load your order";
+        $('message').textContent = err.message;
+      }
+    })();
+  </script>
+</body>
+</html>

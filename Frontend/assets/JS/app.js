@@ -1,12 +1,15 @@
 (function () {
   const $ = (id) => document.getElementById(id);
 
-  const CATEGORIES = [
-    { slug: 'all', label: 'All pieces' },
-    { slug: 'bracelets', label: 'Bracelets' },
-    { slug: 'phone-charms', label: 'Phone Charms' },
-    { slug: 'necklaces', label: 'Necklaces' },
-  ];
+  let CATEGORIES = [{ slug: 'all', label: 'All pieces' }];
+
+  async function loadCategories() {
+    try {
+      const list = await api.getCategories();
+      CATEGORIES = CATEGORIES.concat(list.map((c) => ({ slug: c.slug, label: c.name, id: c.category_id })));
+      renderPills();
+    } catch (err) { toast(err.message); }
+  }
 
   const state = { category: 'all', q: '', products: [], cart: { items: [], subtotal_cents: 0, count: 0 } };
 
@@ -37,31 +40,44 @@
       `<button class="pill${c.slug === state.category ? ' active' : ''}" data-cat="${c.slug}">${esc(c.label)}</button>`).join('');
   }
 
+  function card(p) {
+    const out = p.stock <= 0;
+    return `
+      <article class="card" data-slug="${esc(p.slug)}" tabindex="0" role="button" aria-label="View ${esc(p.name)}">
+        <div class="card-img" ${imgStyle(p.image_url)}>${placeholder(p.image_url)}
+          ${out ? '' : `<button class="add-fab" data-add="${p.product_id}" aria-label="Add ${esc(p.name)} to bag">+</button>`}
+        </div>
+        <div class="card-cat">${esc(p.category && p.category.name)}</div>
+        <div class="card-row"><h3>${esc(p.name)}</h3><span class="price">${money(p.price_cents)}</span></div>
+        <div class="stock${out ? ' out' : ''}">${out ? 'Sold out' : p.stock + ' available'}</div>
+      </article>`;
+  }
+
+
   function renderGrid() {
     const grid = $('grid');
     if (!state.products.length) {
       grid.innerHTML = '<p class="empty">No little somethings found. Try another search.</p>';
       return;
     }
-    grid.innerHTML = state.products.map((p) => {
-      const out = p.stock <= 0;
-      return `
-      <article class="card" data-slug="${esc(p.slug)}" tabindex="0" role="button" aria-label="View ${esc(p.name)}">
-        <div class="card-img" ${imgStyle(p.image_url)}>${placeholder(p.image_url)}
-          ${p.badge ? `<span class="badge">${esc(p.badge)}</span>` : ''}
-          ${out ? '' : `<button class="add-fab" data-add="${p.id}" aria-label="Add ${esc(p.name)} to bag">+</button>`}
-        </div>
-        <div class="card-cat">${esc(p.category && p.category.name)}</div>
-        <div class="card-row"><h3>${esc(p.name)}</h3><span class="price">${money(p.price_cents)}</span></div>
-        <div class="stock${out ? ' out' : ''}">${out ? 'Sold out' : p.stock + ' available'}</div>
-      </article>`;
-    }).join('');
+    if (state.category !== 'all' || state.q) {
+      grid.innerHTML = state.products.map(card).join('');
+      return;
+    }
+    const groups = {};
+    state.products.forEach((p) => {
+      const name = (p.category && p.category.name) || 'Other';
+      (groups[name] = groups[name] || []).push(p);
+    });
+    grid.innerHTML = Object.keys(groups).sort().map((name) =>
+      `<h3 style="grid-column:1/-1;font-size:26px">${esc(name)}</h3>` + groups[name].map(card).join('')).join('');
   }
 
   async function loadProducts() {
     $('grid').innerHTML = '<div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div>';
     try {
-      state.products = await api.getProducts({ category: state.category, q: state.q });
+      const cat = CATEGORIES.find((c) => c.slug === state.category);
+      state.products = await api.getProducts({ category: cat && cat.id, q: state.q });
       renderGrid();
     } catch (err) {
       $('grid').innerHTML = `<p class="error-box">Couldn't load products. ${esc(err.message)}</p>`;
@@ -77,23 +93,38 @@
   // ---------- modal ----------
   function lockScroll(on) { document.body.classList.toggle('locked', on); }
 
-  async function openModal(slug) {
+  async function openModal(id, product) {
     try {
-      const p = await api.getProduct(slug);
-      const out = p.stock <= 0;
+      const p = product || await api.getProduct(id);
+      current = p;
+      const variants = p.variants || [];
+      const first = variants.find((v) => v.stock > 0);
       $('modalImg').style.backgroundImage = p.image_url ? `url('${encodeURI(p.image_url)}')` : '';
       $('modalImg').innerHTML = placeholder(p.image_url);
       $('modalBody').innerHTML = `
         <p class="eyebrow">${esc(p.category && p.category.name)}</p>
         <h2 id="modalTitle">${esc(p.name)}</h2>
-        <div class="price">${money(p.price_cents)}</div>
+        <div class="price" id="modalPrice">${money(first ? first.price_cents : p.price_cents)}</div>
         <p>${esc(p.description)}</p>
-        <p class="stock${out ? ' out' : ''}">${out ? 'Sold out' : p.stock + ' available'}</p>
-        <button class="btn" data-add="${p.id}" ${out ? 'disabled' : ''}>${out ? 'Sold out' : 'Add to bag +'}</button>`;
+        ${variants.length > 1 ? `<label>Colour <select id="variant">${variants.map((v) =>
+          `<option value="${v.variant_id}" ${v.stock > 0 ? '' : 'disabled'} ${v === first ? 'selected' : ''}>${esc(v.colour)}</option>`).join('')}</select></label>` : ''}
+        <p class="stock${first ? '' : ' out'}" id="modalStock">${first ? first.stock + ' available' : 'Sold out'}</p>
+        <button class="btn" ${first ? `data-variant="${first.variant_id}"` : 'disabled'}>${first ? 'Add to bag +' : 'Sold out'}</button>`;
       $('modalOverlay').hidden = false;
       lockScroll(true);
     } catch (err) { toast(err.message); }
   }
+
+  // "+" on a card: add straight away, or open the popup to choose a colour
+  async function quickAdd(id) {
+    try {
+      const p = await api.getProduct(id);
+      const inStock = (p.variants || []).filter((v) => v.stock > 0);
+      if (inStock.length === 1) cartAction(() => api.addToCart(inStock[0].variant_id, 1), 'Added to your bag');
+      else openModal(id, p);
+    } catch (err) { toast(err.message); }
+  }
+
   function closeModal() { $('modalOverlay').hidden = true; lockScroll(!$('drawerOverlay').hidden); }
 
   // ---------- cart ----------
@@ -107,14 +138,14 @@
         <div class="cart-item">
           <div class="cart-thumb" ${imgStyle(i.image_url)}>${placeholder(i.image_url)}</div>
           <div class="cart-info">
-            <h4>${esc(i.name)}</h4>
+            <h4>${esc(i.name)}${i.colour !== 'Default' ? ' · ' + esc(i.colour) : ''}</h4>
             <div class="price">${money(i.price_cents)}</div>
             <div class="qty">
-              <button data-dec="${i.product_id}" aria-label="Decrease quantity">&minus;</button>
+              <button data-dec="${i.variant_id}" aria-label="Decrease quantity">&minus;</button>
               <span>${i.quantity}</span>
-              <button data-inc="${i.product_id}" aria-label="Increase quantity">+</button>
+              <button data-inc="${i.variant_id}" aria-label="Increase quantity">+</button>
             </div>
-            <button class="remove" data-remove="${i.product_id}">Remove</button>
+            <button class="remove" data-remove="${i.variant_id}">Remove</button>
           </div>
         </div>`).join('')
       : '<p class="cart-empty">Your bag is empty. Go find a little something.</p>';
@@ -129,6 +160,7 @@
     try {
       state.cart = await fn();
       renderCart();
+      (state.cart.notices || []).forEach(toast);
       if (successMsg) toast(successMsg);
     } catch (err) { toast(err.message); }
   }
@@ -141,18 +173,21 @@
     const t = e.target;
 
     const add = t.closest('[data-add]');
-    if (add) { e.stopPropagation(); cartAction(() => api.addToCart(Number(add.dataset.add), 1), 'Added to your bag'); return; }
+    if (add) { e.stopPropagation(); quickAdd(add.dataset.add); return; }
+
+    const pick = t.closest('[data-variant]');
+    if (pick) { cartAction(() => api.addToCart(Number(pick.dataset.variant), 1), 'Added to your bag'); return; }
 
     const inc = t.closest('[data-inc]');
     if (inc) {
       const id = Number(inc.dataset.inc);
-      const item = state.cart.items.find((i) => i.product_id === id);
+      const item = state.cart.items.find((i) => i.variant_id === id);
       cartAction(() => api.updateCartItem(id, item.quantity + 1)); return;
     }
     const dec = t.closest('[data-dec]');
     if (dec) {
       const id = Number(dec.dataset.dec);
-      const item = state.cart.items.find((i) => i.product_id === id);
+      const item = state.cart.items.find((i) => i.variant_id === id);
       cartAction(() => api.updateCartItem(id, item.quantity - 1)); return;
     }
     const rem = t.closest('[data-remove]');
@@ -181,9 +216,18 @@
   $('bagBtn').addEventListener('click', openDrawer);
   $('search').addEventListener('input', debounce((e) => { state.q = e.target.value; loadProducts(); }, 300));
 
+  document.addEventListener('change', (e) => {
+    if (e.target.id !== 'variant') return;
+    const v = current.variants.find((x) => x.variant_id === Number(e.target.value));
+    $('modalPrice').textContent = money(v.price_cents);
+    $('modalStock').textContent = v.stock + ' available';
+    $('modalBody').querySelector('[data-variant]').dataset.variant = v.variant_id;
+  });
+
   // ---------- start ----------
   $('year').textContent = new Date().getFullYear();
   renderPills();
+  loadCategories();
   renderCart();
   loadProducts();
   refreshCart();

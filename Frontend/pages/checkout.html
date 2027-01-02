@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Checkout | Peownie</title>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@700&family=Lato:wght@400;700&family=PT+Serif:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../assets/css/style.css">
+  <link rel="stylesheet" href="../assets/css/checkout.css">
+</head>
+<body>
+  <header class="top">
+    <a class="logo" href="index.html">peownie<span>Charms &amp; little things</span></a>
+    <nav><a href="index.html#shop">Bracelets</a><a href="index.html#shop">Keychains</a><a href="index.html#story">Our story</a></nav>
+    <div class="right"><a href="pages/user_login.html">Sign in</a><a href="index.html#shop">Bag(<span id="count">0</span>)</a></div>
+  </header>
+  <main class="checkout">
+    <form id="form">
+      <p class="eyebrow">✦ ALMOST YOURS</p>
+      <h1>Checkout</h1>
+      <p class="intro">One last little step. Tell us where your treasures are going and we'll take it from here.</p>
+      <section>
+        <h2 class="step"><b>01</b>Contact</h2>
+        <div class="row">
+          <label>Email Address<input name="email" placeholder="you@example.com" required type="email"></label>
+          <label>Phone Number<input name="phone" placeholder="012-345 6789" required type="tel" pattern="[0-9+\- ]{8,20}"></label>
+        </div>
+      </section>
+      <section>
+        <h2 class="step"><b>02</b>Delivery Details</h2>
+        <div class="row">
+          <label>First Name<input name="first_name" placeholder="Alif" required maxlength="70"></label>
+          <label>Last Name<input name="last_name" placeholder="Rodzi" required maxlength="70"></label>
+        </div>
+        <label>Street Address<input name="line1" placeholder="House number, street, and area" required maxlength="255"></label>
+        <div class="row">
+          <label>City<input name="city" placeholder="Seri Iskandar" required maxlength="100"></label>
+          <label>Postcode<input name="postcode" placeholder="32610" required pattern="[0-9]{5}" inputmode="numeric"></label>
+        </div>
+        <label>State<select name="state" id="state" required><option value="">Choose your state</option></select></label>
+      </section>
+      <section>
+        <h2 class="step"><b>03</b>Payment Method</h2>
+        <label class="pay on"><input type="radio" name="method" checked>Online Banking</label>
+        <label class="pay off"><input type="radio" name="method" disabled>Cash On Delivery (coming soon)</label>
+        <p id="error" role="alert"></p>
+        <button class="btn full" id="pay" disabled>Place order &amp; pay</button>
+      </section>
+    </form>
+    <aside class="card bag">
+      <div class="head"><h2>Your Bag</h2><a href="index.html#shop">Add more</a></div>
+      <div id="items">Loading your bag…</div>
+      <div class="sum"><span>Subtotal</span><b id="subtotal">–</b></div>
+      <div class="sum"><span>Delivery</span><b id="fee">–</b></div>
+      <div class="sum total"><span>Total</span><span id="total">–</span></div>
+    </aside>
+  </main>
+  <script src="../assets/JS/config.js"></script>
+  <script src="../assets/JS/auth.js"></script>
+  <script src="../assets/JS/api.js"></script>
+  <script>
+    const $ = (id) => document.getElementById(id);
+    const money = (c) => 'RM ' + (c / 100).toFixed(2);
+    const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    const thumb = (url) => `<div class="thumb"${url ? ` style="background-image:url('${encodeURI(url)}')"` : ''}></div>`;
+    const EAST = ['Sabah', 'Sarawak', 'Labuan'];
+    ['Johor','Kedah','Kelantan','Melaka','Negeri Sembilan','Pahang','Perak','Perlis','Pulau Pinang','Sabah','Sarawak','Selangor','Terengganu','Kuala Lumpur','Putrajaya','Labuan']
+      .forEach((s) => $('state').add(new Option(s, s)));
+    let cart = { items: [], subtotal_cents: 0, count: 0 };
+    let key = null;
+
+    function draw() {
+      const state = $('state').value;
+      const fee = EAST.includes(state) ? 800 : 500;
+      $('count').textContent = cart.count;
+      $('items').innerHTML = cart.items.length ? cart.items.map((i) => `
+        <div class="item">
+          ${thumb(i.image_url)}
+          <div><small>${esc(i.category)}</small><h3>${esc(i.name)}</h3><span>${money(i.price_cents)} each</span></div>
+          <div class="price">${money(i.price_cents * i.quantity)}<br>
+            <div class="qty">
+              <button type="button" data-id="${i.variant_id}" data-qty="${i.quantity - 1}" aria-label="Decrease">−</button>
+              <span>${i.quantity}</span>
+              <button type="button" data-id="${i.variant_id}" data-qty="${i.quantity + 1}" aria-label="Increase">+</button>
+            </div>
+          </div>
+        </div>`).join('') : '<p class="cart-empty">Your bag is empty.</p>';
+      $('subtotal').textContent = money(cart.subtotal_cents);
+      $('fee').textContent = state ? money(fee) : 'Choose a state';
+      $('total').textContent = money(cart.subtotal_cents + (state && cart.items.length ? fee : 0));
+      $('pay').disabled = !cart.items.length;
+    }
+
+    async function change(action) {
+      try {
+        cart = await action();
+        key = null;
+        draw();
+        $('error').textContent = (cart.notices || []).join(' ');
+      } catch (err) { $('error').textContent = err.message; }
+    }
+
+    $('items').addEventListener('click', (e) => {
+      const b = e.target.closest('[data-id]');
+      if (!b) return;
+      const qty = Number(b.dataset.qty);
+      change(() => qty < 1 ? api.removeCartItem(b.dataset.id) : api.updateCartItem(b.dataset.id, qty));
+    });
+    $('state').addEventListener('change', draw);
+    if (auth.getToken()) auth.me().then((u) => { $('form').email.value ||= u.email; }).catch(() => {});
+
+    $('form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      $('pay').disabled = true;
+      $('error').textContent = '';
+      key = key || crypto.randomUUID();
+      const { first_name, last_name, method, ...data } = Object.fromEntries(new FormData($('form')));
+      data.recipient_name = (first_name + ' ' + last_name).trim();
+      try {
+        const order = await api.checkout({ ...data, idempotency_key: key });
+        localStorage.setItem('peownie_last_order', JSON.stringify({ id: order.order_id, email: data.email }));
+        location.href = order.payment_url;
+      } catch (err) {
+        if (!(err instanceof TypeError)) key = null;
+        $('error').textContent = err.message;
+        $('pay').disabled = false;
+      }
+    });
+
+    change(() => api.getCart());
+  </script>
+</body>
+</html>

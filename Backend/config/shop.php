@@ -7,7 +7,7 @@ return[
                         'Pulau Pinang','Sabah','Sarawak','Selangor','Terengganu','Kuala Lumpur','Putrajaya','Labuan'],
     
                         // where ToyyibPay sends the customer after paying (a frontend page)
-    'return_url'    => env('PAYMENT_RETURN_URL', env('FRONTEND_URL', 'http://localhost:3000') . '/order-confirmation.html'),
+    'return_url'    => env('PAYMENT_RETURN_URL', env('FRONTEND_URL', 'http://localhost:3000') . '/pages/order_confirmation.html'),
     
     'toyyibpay'     => [
         'base_url'      => env('TOYYIBPAY_BASE_URL', 'https://dev.toyyibpay.com'),

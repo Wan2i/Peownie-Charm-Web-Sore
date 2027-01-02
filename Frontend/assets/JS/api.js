@@ -69,13 +69,16 @@
       return request('/products' + (qs ? '?' + qs : ''));
     },
     getProduct: (slug) => request('/products/' + encodeURIComponent(slug)),
+    getCategories: () => request('/categories'),
     getCart: () => request('/cart'),
-    addToCart: (productId, quantity = 1) =>
-      request('/cart/items', { method: 'POST', body: JSON.stringify({ product_id: productId, quantity }) }),
+    addToCart: (variantId, quantity = 1) =>
+      request('/cart/items', { method: 'POST', body: JSON.stringify({ variant_id: variantId, quantity }) }),
     updateCartItem: (productId, quantity) =>
       request('/cart/items/' + productId, { method: 'PATCH', body: JSON.stringify({ quantity }) }),
     removeCartItem: (productId) =>
       request('/cart/items/' + productId, { method: 'DELETE' }),
+    checkout:(data) => request('/checkout', { method: 'POST', body: JSON.stringify(data) }),
+    getOrder:(id, email) => request('/orders/'+id+'?email='+encodeURIComponent(email)),
   };
 
   // ---------- mock API (works with no backend) ----------
