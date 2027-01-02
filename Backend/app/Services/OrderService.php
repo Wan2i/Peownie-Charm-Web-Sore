@@ -12,12 +12,12 @@ class OrderService
     public function __construct(private ToyyibPay $toyyibPay) {}
 
     /** Cancels a PENDING order and puts its stock back. */
-    public function cancel(Order $order): void
+    public function cancel(Order $order, array $from = [Order::PENDING]): bool
     {
-        DB::transaction(function () use ($order) {
+        return DB::transaction(function () use ($order, $from) {
             $locked = Order::lockForUpdate()->find($order->order_id);
-            if (! $locked || $locked->orderstatus_id !== Order::PENDING) {
-                return;
+            if (! $locked || ! in_array($locked->orderstatus_id, $from, true)) {
+                return false;
             }
 
             foreach ($locked->items as $item) {
@@ -31,6 +31,7 @@ class OrderService
             }
 
             $locked->update(['orderstatus_id' => Order::CANCELLED]);
+            return true;
         });
     }
 

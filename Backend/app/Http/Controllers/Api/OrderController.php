@@ -11,8 +11,7 @@ class OrderController
     private const LABELS = [1 => 'Pending Payment', 2 => 'Processing', 3 => 'Shipped', 4 => 'Delivered', 5 => 'Cancelled'];
 
     /** Logged-in customer's order history (FR9). */
-    public function index(Request $request)
-    {
+    public function index(Request $request){
         $orders = Order::where('user_id', $request->user()->user_id)->orderByDesc('order_id')->get();
 
         return response()->json(['data' => $orders->map(fn ($o) => [
@@ -24,8 +23,7 @@ class OrderController
     }
 
     /** Order confirmation (FR8). Guests must pass ?email= matching the order. */
-    public function show(Request $request, Order $order, OrderService $service, ToyyibPay $toyyibPay)
-    {
+    public function show(Request $request, Order $order, OrderService $service, ToyyibPay $toyyibPay){
         $order->load('detail');
 
         $user    = $request->user();
@@ -71,5 +69,26 @@ class OrderController
             'payment_url'      => ($order->orderstatus_id === Order::PENDING && $d->payment_ref)
                                     ? $toyyibPay->paymentUrl($d->payment_ref) : null,
         ]]);
+    }
+
+    public function cancel(Request $request, Order $order, OrderService $service)    {
+        $order->load('detail');
+        $user    = $request->user();
+        $isOwner = $user && $user->user_id === $order->user_id;
+        $email   = (string) $request->input('email');
+        abort_unless($isOwner || ($email !== '' && strcasecmp($email, (string) $order->detail?->email) === 0), 404);
+
+        try {
+            $service->syncPayment($order);     // record a payment we haven't seen yet
+        } catch (\Throwable $e) {
+            report($e);
+            return response()->json(['message' => 'Cannot check payment right now. Please try again.'], 502);
+        }
+
+        if (! $service->cancel($order, [Order::PENDING, Order::PAID])) {
+            return response()->json(['message' => 'This order can no longer be cancelled.'], 422);
+        }
+
+        return response()->json(['message' => 'Order cancelled. If you paid, the store will refund you.']);
     }
 }
