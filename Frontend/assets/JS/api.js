@@ -29,11 +29,11 @@
   // ---------- cart token ----------
   function getCartToken() {
     let token = null;
-    try { token = localStorage.getItem('peownie_cart_token'); } catch (e) {}
+    try { token = localStorage.getItem('peownie_cart_token'); } catch (e) { }
     if (!token) {
       token = (crypto.randomUUID && crypto.randomUUID()) ||
         String(Date.now()) + Math.random().toString(16).slice(2);
-      try { localStorage.setItem('peownie_cart_token', token); } catch (e) {}
+      try { localStorage.setItem('peownie_cart_token', token); } catch (e) { }
     }
     return token;
   }
@@ -52,7 +52,7 @@
     });
     if (!res.ok) {
       let message = 'Something went wrong. Please try again.';
-      try { const body = await res.json(); message = body.message || message; } catch (e) {}
+      try { const body = await res.json(); message = body.message || message; } catch (e) { }
       throw new Error(message);
     }
     if (res.status === 204) return null;
@@ -87,7 +87,7 @@
 
   const CART_KEY = 'peownie_mock_cart';
   const loadLines = () => { try { return JSON.parse(localStorage.getItem(CART_KEY)) || []; } catch (e) { return []; } };
-  const saveLines = (lines) => { try { localStorage.setItem(CART_KEY, JSON.stringify(lines)); } catch (e) {} };
+  const saveLines = (lines) => { try { localStorage.setItem(CART_KEY, JSON.stringify(lines)); } catch (e) { } };
   const delay = (v) => new Promise((r) => setTimeout(() => r(v), 150));
 
   function buildCart(lines) {

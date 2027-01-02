@@ -5,5 +5,5 @@ window.PEOWNIE_CONFIG = {
 
   // true  = use built-in sample data + localStorage cart (no backend needed)
   // false = call the Laravel API
-  USE_MOCK: true,
+  USE_MOCK: false,
 };

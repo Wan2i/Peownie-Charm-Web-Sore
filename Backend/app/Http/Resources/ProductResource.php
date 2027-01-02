@@ -27,9 +27,7 @@ class ProductResource extends JsonResource
             'price_cents' => (int) round($this->base_price*100), //convert to cents for fe
             'stock' => (int)($this->stock ?? 0), 
             'is_active' => $this->is_active,
-            'image_url' => $img
-            ? (Str::startsWith($img, ['http://', 'https://']) ? $img : asset('storage/' . $img))
-            : null,
+            'image_url' => $this->image_url,
             'category'    => $this->whenLoaded('category', fn () => [
                 'category_id' => $this->category->category_id,
                 'name' => $this->category->name,

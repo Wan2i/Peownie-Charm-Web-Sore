@@ -32,10 +32,28 @@
     return user;
   }
 
+  async function register(name, email, password) {
+    clear();
+    const { token, user } = await request('/register', {
+      method: 'POST',
+      body: { name, email, password },
+    });
+    localStorage.setItem(KEY, token);
+    return user;
+  }
+
   async function logout() {
     try { await request('/logout', { method: 'POST' }); }
     finally { clear(); }
   }
 
-  window.auth = { getToken, clear, login, logout, me: () => request('/me') };
+  window.auth = {
+  getToken,
+  clear,
+  login,
+  register,
+  logout,
+  me: () => request('/me'),
+  adminProducts: () => request('/admin/products'),
+};
 })();

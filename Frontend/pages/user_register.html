@@ -1,198 +1,476 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Register | peownie</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,700&family=Young+Serif&display=swap" rel="stylesheet">
+  <link
+    href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,700&family=Young+Serif&display=swap"
+    rel="stylesheet">
   <style>
-:root {
-  --wine: #84344b;
-  --blush: #f7e9ec;
-  --cream: #fff9f7;
-  --ink: #4d4648;
-  --grey-blue: #c9d1da;
-  --line: #ecdfe2;
-  --serif: "Playfair Display", Georgia, serif;
-  --sans: Helvetica, Arial, sans-serif;
-}
+    :root {
+      --wine: #84344b;
+      --blush: #f7e9ec;
+      --cream: #fff9f7;
+      --ink: #4d4648;
+      --grey-blue: #c9d1da;
+      --line: #ecdfe2;
+      --serif: "Playfair Display", Georgia, serif;
+      --sans: Helvetica, Arial, sans-serif;
+    }
 
-* { margin: 0; padding: 0; box-sizing: border-box; }
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
 
-body { font-family: var(--sans); background: var(--blush); color: var(--ink); }
+    body {
+      font-family: var(--sans);
+      background: var(--blush);
+      color: var(--ink);
+    }
 
-svg { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+    svg {
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
 
-.announcement {
-  min-height: 38px;
-  padding: 10px 16px;
-  background: #7f354a;
-  color: #fff;
-  text-align: center;
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 1px;
-}
+    .announcement {
+      min-height: 38px;
+      padding: 10px 16px;
+      background: #7f354a;
+      color: #fff;
+      text-align: center;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 1px;
+    }
 
-.navbar {
-  height: 86px;
-  padding: 18px 64px 0;
-  background: var(--cream);
-}
+    .navbar {
+      height: 86px;
+      padding: 18px 64px 0;
+      background: var(--cream);
+    }
 
-.logo { display: inline-block; color: var(--wine); text-decoration: none; }
-.logo-name { display: block; font: 27px/1.1 "Young Serif", Georgia, serif; }
-.logo-name sup { font-size: 14px; line-height: 0; margin-left: 2px; }
-.logo-tag { display: block; font-size: 5px; font-weight: 700; letter-spacing: 1.7px; margin-top: 3px; }
+    .logo {
+      display: inline-block;
+      color: var(--wine);
+      text-decoration: none;
+    }
 
-.hero {
-  display: flex;
-  justify-content: center;
-  align-items: flex-start;
-  gap: 70px;
-  min-height: 474px;
-  padding: 66px 40px 45px;
-}
+    .logo-name {
+      display: block;
+      font: 27px/1.1 "Young Serif", Georgia, serif;
+    }
 
-/* Left side */
-.intro { padding-top: 122px; }
-.intro h1 { font: 700 60px/1 var(--serif); white-space: nowrap; }
-.intro h1 em { display: block; color: var(--wine); font-size: 52px; line-height: 1.15; }
+    .logo-name sup {
+      font-size: 14px;
+      line-height: 0;
+      margin-left: 2px;
+    }
 
-.admin-pill {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  width: 182px;
-  height: 33px;
-  margin: 24px 0 0 76px;
-  padding: 0 6px 0 20px;
-  border-radius: 20px;
-  background: var(--grey-blue);
-  color: var(--wine);
-  font: 700 17px var(--serif);
-  text-decoration: none;
-  transition: transform .2s;
-}
-.admin-pill:hover { transform: translateY(-2px); }
-.admin-arrow {
-  display: grid;
-  place-items: center;
-  width: 25px;
-  height: 25px;
-  border-radius: 50%;
-  background: var(--wine);
-  color: #fff;
-}
-.admin-arrow svg { width: 16px; stroke-width: 3.5; }
+    .logo-tag {
+      display: block;
+      font-size: 5px;
+      font-weight: 700;
+      letter-spacing: 1.7px;
+      margin-top: 3px;
+    }
 
-/* Card with scooped corners */
-.card {
-  --r: 37px;
-  flex: 0 1 449px;
-  min-height: 363px;
-  padding: 24px 39px 18px 29px;
-  background:
-    radial-gradient(circle at 0 0, transparent var(--r), #fff calc(var(--r) + .5px)) 0 0,
-    radial-gradient(circle at 100% 0, transparent var(--r), #fff calc(var(--r) + .5px)) 100% 0,
-    radial-gradient(circle at 0 100%, transparent var(--r), #fff calc(var(--r) + .5px)) 0 100%,
-    radial-gradient(circle at 100% 100%, transparent var(--r), #fff calc(var(--r) + .5px)) 100% 100%;
-  background-size: 51% 51%;
-  background-repeat: no-repeat;
-}
+    .hero {
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      gap: 70px;
+      min-height: 474px;
+      padding: 66px 40px 45px;
+    }
 
-.card-label {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding-left: 12px;
-  color: var(--wine);
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: .6px;
-}
-.card-label svg { width: 16px; height: 16px; }
+    /* Left side */
+    .intro {
+      padding-top: 122px;
+    }
 
-.card h2 { margin: 14px 0 0 3px; font: 700 24px/1.15 var(--serif); }
-.card h2 em { display: block; color: var(--wine); font-size: 25px; }
-.subtitle { margin: 13px 0 18px 3px; font-size: 12px; color: #6f686a; }
+    .intro h1 {
+      font: 700 60px/1 var(--serif);
+      white-space: nowrap;
+    }
 
-label { display: block; margin-bottom: 6px; font: 12px var(--serif); color: #111; }
+    .intro h1 em {
+      display: block;
+      color: var(--wine);
+      font-size: 52px;
+      line-height: 1.15;
+    }
 
-.field {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  height: 27px;
-  margin-bottom: 7px;
-  padding: 0 10px;
-  border: 1px solid var(--line);
-}
-.field svg { flex: none; width: 14px; height: 14px; color: var(--wine); }
-.field input {
-  width: 100%;
-  border: 0;
-  outline: 0;
-  background: transparent;
-  font: 12px var(--serif);
-  color: var(--ink);
-}
-.field input::placeholder { color: #a2969a; }
-.field:focus-within { border-color: var(--wine); box-shadow: 0 0 0 2px rgba(132, 52, 75, .15); }
-.field.invalid { border-color: #c62828; }
+    .admin-pill {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 182px;
+      height: 33px;
+      margin: 24px 0 0 76px;
+      padding: 0 6px 0 20px;
+      border-radius: 20px;
+      background: var(--grey-blue);
+      color: var(--wine);
+      font: 700 17px var(--serif);
+      text-decoration: none;
+      transition: transform .2s;
+    }
 
-.submit-btn {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  width: 100%;
-  height: 38px;
-  margin-top: 16px;
-  padding: 0 11px;
-  border: 0;
-  background: var(--wine);
-  color: #fff;
-  font: 700 12px var(--sans);
-  cursor: pointer;
-}
-.submit-btn svg { width: 26px; height: 16px; stroke-width: 2.5; transition: transform .2s; }
-.submit-btn:hover { background: #6f2a3e; }
-.submit-btn:hover svg { transform: translateX(4px); }
-.submit-btn:focus-visible, .admin-pill:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
-.submit-btn:disabled { opacity: .7; cursor: wait; }
+    .admin-pill:hover {
+      transform: translateY(-2px);
+    }
 
-.message { min-height: 18px; margin-top: 5px; font-size: 11px; color: #c62828; }
-.message.success { color: #2e7d32; }
-.divider { height: 3px; margin: 2px 15px 0 25px; background: var(--line); }
+    .admin-arrow {
+      display: grid;
+      place-items: center;
+      width: 25px;
+      height: 25px;
+      border-radius: 50%;
+      background: var(--wine);
+      color: #fff;
+    }
 
-@media (max-width: 900px) {
-  .navbar { padding-left: 24px; }
-  .hero { flex-direction: column; align-items: center; padding: 40px 20px; }
-  .intro { padding-top: 0; text-align: center; }
-  .intro h1 { font-size: clamp(36px, 11vw, 60px); }
-  .intro h1 em { font-size: .87em; }
-  .admin-pill { margin: 24px auto 0; }
-  .card { flex: none; width: 100%; max-width: 449px; }
-}
-  
-/* Registration page */
-.hero { gap: 170px; padding-top: 43px; padding-bottom: 8px; }
-.intro { padding-top: 142px; }
-.intro h1 { line-height: .8; }
-.admin-pill { margin-left: 10px; background: #fbfbfb; }
-.card { flex-basis: 457px; min-height: 416px; padding: 32px 34px 14px 42px; }
-.card-label { padding-left: 0; }
-.card h2 { margin: 12px 0 14px; }
-.field { margin-bottom: 8px; }
-@media (max-width: 900px) {
-  .hero { gap: 32px; padding-top: 40px; padding-bottom: 40px; }
-  .intro { padding-top: 0; }
-  .admin-pill { margin-left: auto; }
-  .card { flex-basis: auto; }
-}
+    .admin-arrow svg {
+      width: 16px;
+      stroke-width: 3.5;
+    }
+
+    /* Card with scooped corners */
+    .card {
+      --r: 37px;
+      flex: 0 1 449px;
+      min-height: 363px;
+      padding: 24px 39px 18px 29px;
+      background:
+        radial-gradient(circle at 0 0, transparent var(--r), #fff calc(var(--r) + .5px)) 0 0,
+        radial-gradient(circle at 100% 0, transparent var(--r), #fff calc(var(--r) + .5px)) 100% 0,
+        radial-gradient(circle at 0 100%, transparent var(--r), #fff calc(var(--r) + .5px)) 0 100%,
+        radial-gradient(circle at 100% 100%, transparent var(--r), #fff calc(var(--r) + .5px)) 100% 100%;
+      background-size: 51% 51%;
+      background-repeat: no-repeat;
+    }
+
+    .card-label {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding-left: 12px;
+      color: var(--wine);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: .6px;
+    }
+
+    .card-label svg {
+      width: 16px;
+      height: 16px;
+    }
+
+    .card h2 {
+      margin: 14px 0 0 3px;
+      font: 700 24px/1.15 var(--serif);
+    }
+
+    .card h2 em {
+      display: block;
+      color: var(--wine);
+      font-size: 25px;
+    }
+
+    .subtitle {
+      margin: 13px 0 18px 3px;
+      font-size: 12px;
+      color: #6f686a;
+    }
+
+    label {
+      display: block;
+      margin-bottom: 6px;
+      font: 12px var(--serif);
+      color: #111;
+    }
+
+    .field {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      height: 27px;
+      margin-bottom: 7px;
+      padding: 0 10px;
+      border: 1px solid var(--line);
+    }
+
+    .field svg {
+      flex: none;
+      width: 14px;
+      height: 14px;
+      color: var(--wine);
+    }
+
+    .field input {
+      width: 100%;
+      border: 0;
+      outline: 0;
+      background: transparent;
+      font: 12px var(--serif);
+      color: var(--ink);
+    }
+
+    .field input::placeholder {
+      color: #a2969a;
+    }
+
+    .field:focus-within {
+      border-color: var(--wine);
+      box-shadow: 0 0 0 2px rgba(132, 52, 75, .15);
+    }
+
+    .field.invalid {
+      border-color: #c62828;
+    }
+
+    .submit-btn {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+      height: 38px;
+      margin-top: 16px;
+      padding: 0 11px;
+      border: 0;
+      background: var(--wine);
+      color: #fff;
+      font: 700 12px var(--sans);
+      cursor: pointer;
+    }
+
+    .submit-btn svg {
+      width: 26px;
+      height: 16px;
+      stroke-width: 2.5;
+      transition: transform .2s;
+    }
+
+    .submit-btn:hover {
+      background: #6f2a3e;
+    }
+
+    .submit-btn:hover svg {
+      transform: translateX(4px);
+    }
+
+    .submit-btn:focus-visible,
+    .admin-pill:focus-visible {
+      outline: 3px solid var(--ink);
+      outline-offset: 2px;
+    }
+
+    .submit-btn:disabled {
+      opacity: .7;
+      cursor: wait;
+    }
+
+    .message {
+      min-height: 18px;
+      margin-top: 5px;
+      font-size: 11px;
+      color: #c62828;
+    }
+
+    .message.success {
+      color: #2e7d32;
+    }
+
+    .divider {
+      height: 3px;
+      margin: 2px 15px 0 25px;
+      background: var(--line);
+    }
+
+    @media (max-width: 900px) {
+      .navbar {
+        padding-left: 24px;
+      }
+
+      .hero {
+        flex-direction: column;
+        align-items: center;
+        padding: 40px 20px;
+      }
+
+      .intro {
+        padding-top: 0;
+        text-align: center;
+      }
+
+      .intro h1 {
+        font-size: clamp(36px, 11vw, 60px);
+      }
+
+      .intro h1 em {
+        font-size: .87em;
+      }
+
+      .admin-pill {
+        margin: 24px auto 0;
+      }
+
+      .card {
+        flex: none;
+        width: 100%;
+        max-width: 449px;
+      }
+    }
+
+    /* Registration page */
+    .hero {
+      gap: 110px;
+      padding-top: 56px;
+      padding-bottom: 32px;
+    }
+
+    .intro {
+      padding-top: 150px;
+    }
+
+    .intro h1 {
+      font-size: 72px;
+      line-height: .9;
+    }
+
+    .intro h1 em {
+      font-size: 62px;
+    }
+
+    .admin-pill {
+      width: 220px;
+      height: 42px;
+      margin: 30px 0 0 10px;
+      background: #fbfbfb;
+      font-size: 19px;
+    }
+
+    .admin-arrow {
+      width: 32px;
+      height: 32px;
+    }
+
+    .admin-arrow svg {
+      width: 19px;
+    }
+
+    .card {
+      flex-basis: 550px;
+      min-height: 500px;
+      padding: 40px 42px 20px 48px;
+    }
+
+    .card-label {
+      gap: 10px;
+      padding-left: 0;
+      font-size: 13px;
+    }
+
+    .card-label svg {
+      width: 18px;
+      height: 18px;
+    }
+
+    .card h2 {
+      margin: 16px 0;
+      font-size: 30px;
+    }
+
+    .card h2 em {
+      font-size: 32px;
+    }
+
+    .subtitle {
+      margin: 15px 0 20px 3px;
+      font-size: 15px;
+    }
+
+    label {
+      margin-bottom: 7px;
+      font-size: 14px;
+    }
+
+    .field {
+      height: 36px;
+      gap: 12px;
+      margin-bottom: 9px;
+      padding: 0 12px;
+    }
+
+    .field svg {
+      width: 17px;
+      height: 17px;
+    }
+
+    .field input {
+      font-size: 15px;
+    }
+
+    .submit-btn {
+      height: 46px;
+      margin-top: 19px;
+      padding: 0 14px;
+      font-size: 14px;
+    }
+
+    .submit-btn svg {
+      width: 30px;
+      height: 18px;
+    }
+
+    .message {
+      min-height: 20px;
+      margin-top: 6px;
+      font-size: 13px;
+    }
+
+    @media (max-width: 1100px) {
+      .hero {
+        flex-direction: column;
+        align-items: center;
+        gap: 32px;
+        padding: 44px 24px;
+      }
+
+      .intro {
+        padding-top: 0;
+      }
+
+      .intro h1 {
+        font-size: clamp(48px, 9vw, 72px);
+      }
+
+      .intro h1 em {
+        font-size: .86em;
+      }
+
+      .admin-pill {
+        margin: 25px auto 0;
+      }
+
+      .card {
+        flex: none;
+        width: 100%;
+        max-width: 550px;
+      }
+    }
   </style>
 </head>
+
 <body>
   <div class="announcement">a little charm for your everyday &nbsp;·&nbsp; handmade with love in Malaysia</div>
 
@@ -206,17 +484,22 @@ label { display: block; margin-bottom: 6px; font: 12px var(--serif); color: #111
   <main class="hero">
     <section class="intro">
       <h1>join our<br>world</h1>
-      <a href="peownie-login.html" class="admin-pill">
+      <a href="user_login.html" class="admin-pill">
         <span>Login, <em>studio.</em></span>
         <span class="admin-arrow">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 5l7 7-7 7"/></svg>
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M4 12h15M13 5l7 7-7 7" />
+          </svg>
         </span>
       </a>
     </section>
 
     <section class="card" aria-labelledby="card-title">
       <p class="card-label">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="7" r="4.5"/><path d="M4 22v-2a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v2"/></svg>
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="12" cy="7" r="4.5" />
+          <path d="M4 22v-2a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v2" />
+        </svg>
         CUSTOMER REGISTRATION
       </p>
       <h2 id="card-title">Join the<em>lovely.</em></h2>
@@ -224,114 +507,116 @@ label { display: block; margin-bottom: 6px; font: 12px var(--serif); color: #111
       <form id="register-form" novalidate>
         <label for="name">Name</label>
         <div class="field">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="7" r="4.5"/><path d="M2 21v-1a6 6 0 0 1 6-6h3M14 21l1-4 5-5 3 3-5 5z"/></svg>
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="9" cy="7" r="4.5" />
+            <path d="M2 21v-1a6 6 0 0 1 6-6h3M14 21l1-4 5-5 3 3-5 5z" />
+          </svg>
           <input type="text" id="name" name="name" placeholder="Enter your name" autocomplete="name">
         </div>
         <label for="email">Email address</label>
         <div class="field">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m3 7 9 6 9-6"/></svg>
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <rect x="2" y="4" width="20" height="16" rx="2" />
+            <path d="m3 7 9 6 9-6" />
+          </svg>
           <input type="email" id="email" name="email" placeholder="you@example.com" autocomplete="email">
         </div>
         <label for="password">Password</label>
         <div class="field">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="10" width="16" height="12" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
-          <input type="password" id="password" name="password" placeholder="Enter your password" autocomplete="new-password">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <rect x="4" y="10" width="16" height="12" rx="2" />
+            <path d="M8 10V7a4 4 0 0 1 8 0v3" />
+          </svg>
+          <input type="password" id="password" name="password" placeholder="Enter your password"
+            autocomplete="new-password">
         </div>
         <label for="confirm">Confirm Password</label>
         <div class="field">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="10" width="16" height="12" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
-          <input type="password" id="confirm" name="confirm" placeholder="Re-enter your password" autocomplete="new-password">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <rect x="4" y="10" width="16" height="12" rx="2" />
+            <path d="M8 10V7a4 4 0 0 1 8 0v3" />
+          </svg>
+          <input type="password" id="confirm" name="confirm" placeholder="Re-enter your password"
+            autocomplete="new-password">
         </div>
 
         <button type="submit" class="submit-btn">
           <span class="btn-text">Register your account</span>
-          <svg viewBox="0 0 28 16" aria-hidden="true"><path d="M1 8h25M19 1.5 26 8l-7 6.5"/></svg>
+          <svg viewBox="0 0 28 16" aria-hidden="true">
+            <path d="M1 8h25M19 1.5 26 8l-7 6.5" />
+          </svg>
         </button>
         <p id="message" class="message" role="alert"></p>
       </form>
     </section>
   </main>
 
+  <script src="../assets/JS/config.js"></script>
+  <script src="../assets/JS/auth.js"></script>
   <script>
-const form = document.getElementById('register-form');
-const message = document.getElementById('message');
-const button = form.querySelector('.submit-btn');
-const buttonText = form.querySelector('.btn-text');
-const { name: nameInput, email, password, confirm } = form.elements;
-const inputs = [nameInput, email, password, confirm];
+    const form = document.getElementById('register-form');
+    const message = document.getElementById('message');
+    const button = form.querySelector('.submit-btn');
+    const buttonText = form.querySelector('.btn-text');
+    const { name: nameInput, email, password, confirm } = form.elements;
+    const inputs = [nameInput, email, password, confirm];
 
-// Set this to your backend endpoint, e.g. '/api/register'
-const REGISTER_URL = '';
-
-function showMessage(text, success = false) {
-  message.textContent = text;
-  message.classList.toggle('success', success);
-}
-
-function setInvalid(input, invalid) {
-  input.parentElement.classList.toggle('invalid', invalid);
-  input.setAttribute('aria-invalid', invalid);
-}
-
-function validate() {
-  const checks = [
-    [nameInput, nameInput.value.trim() !== '', 'Enter your name.'],
-    [email, /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.value.trim()), 'Enter a valid email address.'],
-    [password, password.value.length >= 8, 'Password needs at least 8 characters.'],
-    [confirm, confirm.value !== '' && confirm.value === password.value, 'Passwords do not match.']
-  ];
-  checks.forEach(([input, ok]) => setInvalid(input, !ok));
-  const failed = checks.find(([, ok]) => !ok);
-  if (failed) {
-    showMessage(failed[2]);
-    failed[0].focus();
-  }
-  return !failed;
-}
-
-inputs.forEach(input => input.addEventListener('input', () => {
-  setInvalid(input, false);
-  showMessage('');
-}));
-
-form.addEventListener('submit', async event => {
-  event.preventDefault();
-  showMessage('');
-  if (!validate()) return;
-
-  if (!REGISTER_URL) {
-    showMessage('Form is valid. Connect REGISTER_URL to your backend to register.', true);
-    return;
-  }
-
-  button.disabled = true;
-  buttonText.textContent = 'Registering…';
-
-  try {
-    const response = await fetch(REGISTER_URL, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        name: nameInput.value.trim(),
-        email: email.value.trim(),
-        password: password.value
-      })
-    });
-
-    if (!response.ok) {
-      showMessage(response.status === 409
-        ? 'That email is already registered.'
-        : 'Registration failed. Please try again.');
-      return;
+    function showMessage(text, success = false) {
+      message.textContent = text;
+      message.classList.toggle('success', success);
     }
-    window.location.href = 'peownie-login.html';
-  } catch (error) {
-    showMessage('Could not connect. Check your internet and try again.');
-  } finally {
-    button.disabled = false;
-    buttonText.textContent = 'Register your account';
-  }
-});
-</script>
+
+    function setInvalid(input, invalid) {
+      input.parentElement.classList.toggle('invalid', invalid);
+      input.setAttribute('aria-invalid', invalid);
+    }
+
+    function validate() {
+      const checks = [
+        [nameInput, nameInput.value.trim() !== '', 'Enter your name.'],
+        [email, /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.value.trim()), 'Enter a valid email address.'],
+        [password, password.value.length >= 8, 'Password needs at least 8 characters.'],
+        [confirm, confirm.value !== '' && confirm.value === password.value, 'Passwords do not match.']
+      ];
+      checks.forEach(([input, ok]) => setInvalid(input, !ok));
+      const failed = checks.find(([, ok]) => !ok);
+      if (failed) {
+        showMessage(failed[2]);
+        failed[0].focus();
+      }
+      return !failed;
+    }
+
+    inputs.forEach(input => input.addEventListener('input', () => {
+      setInvalid(input, false);
+      showMessage('');
+    }));
+
+    form.addEventListener('submit', async event => {
+      event.preventDefault();
+      showMessage('');
+      if (!validate()) return;
+
+      button.disabled = true;
+      buttonText.textContent = 'Registering…';
+
+      try {
+        await auth.register(nameInput.value.trim(), email.value.trim(), password.value);
+        window.location.href = 'products.html';
+      } catch (error) {
+        showMessage(error.status === 422 || error.status === 409
+          ? error.message
+          : error.status === 429
+            ? 'Too many registration attempts. Wait a minute.'
+            : error.status
+              ? 'Registration failed. Please try again.'
+              : 'Could not connect. Check your internet and try again.');
+      } finally {
+        button.disabled = false;
+        buttonText.textContent = 'Register your account';
+      }
+    });
+  </script>
 </body>
+
 </html>
