@@ -382,6 +382,8 @@
     .dialog {
       background: #fffdf9;
       width: min(520px, 100%);
+      max-height: 100%;
+      overflow-y: auto;
       padding: 24px;
       border-radius: 8px;
       box-shadow: 0 20px 60px #0002
@@ -412,6 +414,26 @@
       padding: 0 10px;
       background: white;
       font: 13px 'DM Sans', sans-serif
+    }
+
+    .field input[type="file"] {
+      height: auto;
+      padding: 8px;
+    }
+
+    .field .check {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .field .check input {
+      width: 16px;
+      height: 16px;
+    }
+
+    .field[hidden] {
+      display: none;
     }
 
     .actions {
@@ -629,17 +651,32 @@
         <label for="price">Price (RM)</label>
         <input id="price" type="number" min="0.01" max="99.99" step="0.01" required>
       </div>
+
+      <div class="field">
+        <label class="check" for="active">
+          <input id="active" type="checkbox"> Available in shop
+        </label>
+      </div>
+
+      <div class="field" id="quantity-field">
+        <label for="quantity">Quantity</label>
+        <input id="quantity" type="number" min="0" max="100000" step="1" required>
+      </div>
+
       <div class="field">
         <label for="description">Description</label>
         <input id="description" maxlength="255">
       </div>
+
       <div class="field">
-        <label><input id="active" type="checkbox" checked> Active product</label>
+        <label for="image">Attach image (JPG, PNG or WebP, max 2 MB)</label>
+        <input id="image" type="file" accept="image/jpeg,image/png,image/webp">
       </div>
+
       <p class="notice" id="form-message"></p>
       <div class="actions">
         <button type="button" class="btn secondary" id="cancel">Cancel</button>
-        <button class="btn" type="submit">Save product</button>
+        <button class="btn" id="save" type="submit">Save product</button>
       </div>
     </form>
   </div>
@@ -715,7 +752,8 @@
         ...options,
         headers: {
           Accept: 'application/json',
-          ...(options.body ? { 'Content-Type': 'application/json' } : {}),
+          // FormData must set its own multipart boundary
+          ...(typeof options.body === 'string' ? { 'Content-Type': 'application/json' } : {}),
           Authorization: 'Bearer ' + auth.getToken(),
           ...(options.headers || {}),
         },
@@ -770,6 +808,8 @@
       $('price').value = product?.base_price || '';
       $('description').value = product?.description || '';
       $('active').checked = product ? Boolean(product.is_active) : true;
+      $('quantity-field').hidden = Boolean(product);
+      $('quantity').disabled = Boolean(product); // stock changes go through +/- so they are logged
       $('form-message').textContent = '';
       $('modal').classList.add('open');
     }
@@ -810,25 +850,38 @@
     $('product-form').addEventListener('submit', async (event) => {
       event.preventDefault();
       const id = $('product-id').value;
-      const data = {
-        name: $('name').value.trim(),
-        category_id: Number($('category').value),
-        base_price: Number($('price').value),
-        description: $('description').value.trim(),
-        is_active: $('active').checked,
-      };
+      const data = new FormData();
+      data.append('name', $('name').value.trim());
+      data.append('category_id', $('category').value);
+      data.append('base_price', $('price').value);
+      data.append('description', $('description').value.trim());
+      data.append('is_active', $('active').checked ? '1' : '0');
+      if (!id) data.append('quantity', $('quantity').value);
 
+      const file = $('image').files[0];
+      if (file) {
+        if (file.size > 2 * 1024 * 1024) {
+          $('form-message').textContent = 'Image must be 2 MB or smaller.';
+          return;
+        }
+        data.append('image', file);
+      }
+
+      $('save').disabled = true;
       try {
         await api(id ? '/admin/products/' + id : '/admin/products', {
           method: 'POST',
-          body: JSON.stringify(data),
+          body: data,
         });
-        products = await auth.adminProducts();
-        draw();
         $('modal').classList.remove('open');
         $('notice').textContent = id ? 'Product updated.' : 'Product added.';
+        products = await auth.adminProducts();
+        draw();
       } catch (error) {
         $('form-message').textContent = error.message;
+        $('notice').textContent = error.message;
+      } finally {
+        $('save').disabled = false;
       }
     });
 

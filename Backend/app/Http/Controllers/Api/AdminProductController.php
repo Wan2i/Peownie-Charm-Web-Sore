@@ -7,6 +7,9 @@ use App\Models\Product;
 use App\Models\ProductVariant;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
+use Throwable;
 
 class AdminProductController
 {
@@ -20,14 +23,61 @@ class AdminProductController
 
     public function store(Request $request)
     {
-        $product = Product::create($this->productData($request, 'required'));
+        // validate EVERYTHING before a single byte is written to disk
+        $data = $request->validate($this->productRules('required') + [
+            'quantity' => 'required|integer|min:0|max:100000',
+        ]);
+        $quantity = (int) $data['quantity'];
+        unset($data['quantity'], $data['image']);
+
+        $path = $this->storeImage($request);
+        if ($path) {
+            $data['image'] = $path;
+        }
+
+        try {
+            $product = DB::transaction(function () use ($data, $quantity) {
+                $product = Product::create($data);
+                $variant = $product->variants()->create([
+                    'colour'    => 'Default',
+                    'price'     => $data['base_price'],
+                    'stock_qty' => $quantity,
+                ]);
+                if ($quantity > 0) {
+                    $this->log($variant, $quantity, 'restock');
+                }
+                return $product;
+            });
+        } catch (Throwable $e) {
+            $this->deleteImage($path); // no orphan files
+            throw $e;
+        }
 
         return response()->json(['data' => $product->append('image_url')], 201);
     }
 
     public function update(Request $request, Product $product)
     {
-        $product->update($this->productData($request, 'sometimes'));
+        $data = $request->validate($this->productRules('sometimes'));
+        unset($data['image']);
+
+        $oldPath = $product->image;
+        $path = $this->storeImage($request);
+        if ($path) {
+            $data['image'] = $path;
+        }
+
+        try {
+            $product->update($data);
+        } catch (Throwable $e) {
+            $this->deleteImage($path);
+            throw $e;
+        }
+
+        // remove the old file only after the new path is safely saved
+        if ($path) {
+            $this->deleteImage($oldPath);
+        }
 
         return response()->json(['data' => $product->append('image_url')]);
     }
@@ -84,23 +134,36 @@ class AdminProductController
         });
     }
 
-    private function productData(Request $request, string $presence): array
+    private function productRules(string $presence): array
     {
-        $data = $request->validate([
+        return [
             'name'        => "$presence|required|string|max:150",
             'category_id' => "$presence|required|exists:categories,category_id",
             'base_price'  => "$presence|required|numeric|min:0.01|max:99.99",
             'description' => 'nullable|string|max:255',
             'is_active'   => 'sometimes|boolean',
-            'image'       => 'nullable|image|max:2048',
-        ]);
+            'image'       => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048',
+        ];
+    }
 
-        unset($data['image']);
-        if ($request->hasFile('image')) {
-            $data['image'] = $request->file('image')->store('products', 'public');
+    private function storeImage(Request $request): ?string
+    {
+        if (!$request->hasFile('image')) {
+            return null;
         }
 
-        return $data;
+        // store() picks a random filename: never trust the client's
+        $path = $request->file('image')->store('products', 'public');
+        abort_if($path === false, 500, 'Could not save the image.');
+
+        return $path;
+    }
+
+    private function deleteImage(?string $path): void
+    {
+        if ($path && !Str::startsWith($path, ['http://', 'https://'])) {
+            Storage::disk('public')->delete($path);
+        }
     }
 
     private function log(ProductVariant $variant, int $change, string $reason): void
