@@ -1,0 +1,847 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Products & Stock | Peownie Studio</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap');
+
+    :root {
+      --ink: #30272a;
+      --muted: #8a777d;
+      --rose: #8d4d60;
+      --pink: #f3dfe4;
+      --line: #eee5e3;
+      --paper: #fffdf9
+    }
+
+    * {
+      box-sizing: border-box
+    }
+
+    body {
+      margin: 0;
+      background: var(--paper);
+      color: var(--ink);
+      font: 16px 'DM Sans', sans-serif
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none
+    }
+
+    .layout {
+      min-height: 100vh;
+      display: grid;
+      grid-template-columns: 250px minmax(0, 1fr)
+    }
+
+    .sidebar {
+      height: 100vh;
+      position: sticky;
+      top: 0;
+      background: #f2dfe3;
+      border-right: 1px solid #ead4da;
+      padding: 32px 20px 24px;
+      display: flex;
+      flex-direction: column
+    }
+
+    .brand {
+      text-align: center;
+      font: 700 36px 'Playfair Display', serif;
+      color: #71384b;
+      margin: 6px 0 40px;
+      letter-spacing: -1.4px
+    }
+
+    .brand small {
+      display: block;
+      font: 600 9px 'DM Sans', sans-serif;
+      letter-spacing: 2px;
+      margin-top: 1px
+    }
+
+    .nav {
+      display: grid;
+      gap: 11px
+    }
+
+    .nav a {
+      padding: 14px 15px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      border-radius: 10px;
+      color: #74485a;
+      text-decoration: none;
+      font-size: 14px;
+      font-weight: 600
+    }
+
+    .nav a.active,
+    .nav a:hover {
+      background: #fffaf8
+    }
+
+    .nav .ico {
+      font-size: 20px;
+      width: 24px;
+      text-align: center
+    }
+
+    .store-link {
+      margin-top: auto;
+      text-decoration: none;
+      color: #46343a;
+      font-weight: 700;
+      padding: 14px 4px;
+      display: flex;
+      gap: 10px
+    }
+
+    .main {
+      min-width: 0
+    }
+
+    .topbar {
+      height: 72px;
+      border-bottom: 1px solid var(--line);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 40px;
+      background: #fffdfa
+    }
+
+    .crumb {
+      font-size: 12px;
+      color: #977d85;
+      letter-spacing: 1px;
+      font-weight: 700
+    }
+
+    .crumb span {
+      margin: 0 12px;
+      color: #c8aeb5
+    }
+
+    .profile {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 12px;
+      font-weight: 700;
+      text-align: right
+    }
+
+    .avatar {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: var(--pink);
+      color: var(--rose);
+      display: grid;
+      place-items: center;
+      font: 700 17px 'Playfair Display', serif
+    }
+
+    main {
+      padding: 34px 40px 60px;
+      max-width: 1450px;
+      margin: auto
+    }
+
+    .eyebrow {
+      font-size: 10px;
+      letter-spacing: 2px;
+      font-weight: 700;
+      color: #936477;
+      margin: 0 0 12px;
+      text-transform: uppercase
+    }
+
+    .heading h1 {
+      font: 600 clamp(30px, 3vw, 42px) 'Playfair Display', serif;
+      margin: 0;
+      letter-spacing: -.7px
+    }
+
+    .heading h1 em {
+      color: var(--rose)
+    }
+
+    .subtitle {
+      font-size: 14px;
+      color: var(--muted);
+      margin: 8px 0 0
+    }
+
+    .list-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: end;
+      gap: 16px;
+      margin: 48px 12px 20px
+    }
+
+    .list-title {
+      display: flex;
+      align-items: baseline;
+      gap: 18px
+    }
+
+    .list-title h2 {
+      font: 600 26px 'Playfair Display', serif;
+      margin: 0
+    }
+
+    .count {
+      font-size: 12px;
+      color: var(--muted)
+    }
+
+    .tools {
+      display: flex;
+      gap: 10px;
+      align-items: center
+    }
+
+    .search {
+      height: 44px;
+      width: 240px;
+      border: 1px solid var(--line);
+      border-radius: 5px;
+      padding: 0 12px;
+      background: #fff;
+      font: 14px 'DM Sans', sans-serif
+    }
+
+    .btn {
+      border: 0;
+      border-radius: 5px;
+      padding: 12px 16px;
+      background: #963d5b;
+      color: white;
+      font-weight: 700;
+      font-size: 12px;
+      cursor: pointer
+    }
+
+    .btn:hover {
+      background: #78334b
+    }
+
+    .table-box {
+      border: 1px solid var(--line);
+      border-radius: 7px;
+      overflow: hidden;
+      box-shadow: 0 8px 24px #5b35400b
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse
+    }
+
+    thead {
+      background: #f3e1e5
+    }
+
+    th {
+      text-align: left;
+      padding: 14px 21px;
+      font-size: 10px;
+      color: #806a71
+    }
+
+    td {
+      padding: 15px 21px;
+      border-bottom: 1px solid #f0e9e8;
+      font-size: 12px;
+      color: #66595d
+    }
+
+    tbody tr:last-child td {
+      border-bottom: 0
+    }
+
+    .product {
+      display: flex;
+      align-items: center;
+      gap: 13px;
+      min-width: 200px
+    }
+
+    .photo {
+      width: 48px;
+      height: 48px;
+      object-fit: cover;
+      border-radius: 5px;
+      background: #f3e9e8
+    }
+
+    .product b {
+      font-size: 12px;
+      color: #48363d
+    }
+
+    .pill {
+      display: inline-block;
+      border-radius: 20px;
+      padding: 6px 11px;
+      background: #f8f1f2;
+      color: #86596a;
+      font-size: 10px
+    }
+
+    .pill.low {
+      background: #f5e1e6;
+      color: #91465f
+    }
+
+    .pill.out {
+      background: #eee;
+      color: #777
+    }
+
+    .stock-control {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      border: 1px solid var(--line);
+      padding: 3px 5px;
+      width: max-content;
+      border-radius: 4px
+    }
+
+    .stock-control button {
+      border: 0;
+      background: transparent;
+      color: #89566a;
+      font-size: 18px;
+      cursor: pointer;
+      width: 18px
+    }
+
+    .stock-control span {
+      min-width: 12px;
+      text-align: center
+    }
+
+    .edit {
+      border: 0;
+      background: transparent;
+      color: #805768;
+      cursor: pointer;
+      font-size: 11px;
+      font-weight: 700
+    }
+
+    .logout {
+      margin-left: 12px;
+      border: 0;
+      background: transparent;
+      color: #805768;
+      font-size: 10px;
+      font-weight: 700;
+      cursor: pointer
+    }
+
+    .empty {
+      text-align: center;
+      padding: 28px;
+      color: var(--muted)
+    }
+
+    .footer {
+      font-size: 9px;
+      letter-spacing: 1px;
+      color: #93878a;
+      margin-top: 28px
+    }
+
+    .modal {
+      position: fixed;
+      inset: 0;
+      background: #2c1c2277;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      z-index: 5
+    }
+
+    .modal.open {
+      display: flex
+    }
+
+    .dialog {
+      background: #fffdf9;
+      width: min(520px, 100%);
+      padding: 24px;
+      border-radius: 8px;
+      box-shadow: 0 20px 60px #0002
+    }
+
+    .dialog h2 {
+      font: 600 24px 'Playfair Display', serif;
+      margin: 0 0 18px
+    }
+
+    .field {
+      display: grid;
+      gap: 6px;
+      margin: 12px 0
+    }
+
+    .field label {
+      font-size: 11px;
+      font-weight: 700;
+      color: #72515d
+    }
+
+    .field input,
+    .field select {
+      height: 40px;
+      border: 1px solid #e4d8da;
+      border-radius: 4px;
+      padding: 0 10px;
+      background: white;
+      font: 13px 'DM Sans', sans-serif
+    }
+
+    .actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-top: 20px
+    }
+
+    .secondary {
+      background: #f1e5e8;
+      color: #75495a
+    }
+
+    .notice {
+      font-size: 11px;
+      color: #87576a;
+      min-height: 16px;
+      margin-top: 8px
+    }
+
+    @media(max-width:1100px) {
+      .list-head {
+        margin-top: 48px;
+        align-items: start;
+        flex-direction: column
+      }
+
+      .tools {
+        width: 100%
+      }
+
+      .search {
+        flex: 1
+      }
+
+      .table-box {
+        overflow-x: auto
+      }
+
+      table {
+        min-width: 900px
+      }
+    }
+
+    @media(max-width:900px) {
+      .layout {
+        grid-template-columns: 200px minmax(0, 1fr)
+      }
+
+      main {
+        padding: 28px 24px
+      }
+
+      .topbar {
+        padding: 0 24px
+      }
+    }
+
+    @media(max-width:600px) {
+      .layout {
+        display: block
+      }
+
+      .sidebar {
+        height: auto;
+        position: static;
+        padding: 14px
+      }
+
+      .brand {
+        font-size: 27px;
+        margin: 0 0 12px
+      }
+
+      .brand small {
+        font-size: 7px
+      }
+
+      .nav {
+        display: flex;
+        overflow-x: auto;
+        gap: 6px
+      }
+
+      .nav a {
+        white-space: nowrap;
+        padding: 10px;
+        font-size: 12px
+      }
+
+      .nav .ico {
+        font-size: 15px
+      }
+
+      .store-link {
+        display: none
+      }
+
+      .topbar {
+        height: 52px;
+        padding: 0 16px
+      }
+
+      .profile {
+        font-size: 11px
+      }
+
+      main {
+        padding: 24px 16px
+      }
+
+      .heading h1 {
+        font-size: 31px
+      }
+
+      .list-head {
+        margin: 40px 0 16px
+      }
+
+      .list-title h2 {
+        font-size: 23px
+      }
+
+      .dialog {
+        padding: 24px
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="layout">
+    <aside class="sidebar">
+      <div class="brand">peownie<small>CHARMS &amp; LITTLE THINGS</small></div>
+      <nav class="nav" aria-label="Admin navigation">
+        <a href="admin_dashboard.html">
+          <span class="ico">▦</span>
+          Overview
+        </a>
+        <a class="active" href="admin_products.html">
+          <span class="ico">◇</span>
+          Products &amp; stock
+        </a>
+        <a href="admin_orders.html">
+          <span class="ico">▤</span>
+          Orders
+        </a>
+      </nav>
+      <a class="store-link" href="products.html" target="_blank" rel="noopener">↗ &nbsp; View storefront</a>
+    </aside>
+    <div class="main">
+      <header class="topbar">
+        <div class="crumb">PEOWNIE <span>/</span> PRODUCTS &amp; STOCK</div>
+        <div class="profile">
+          <span class="avatar">P</span>
+          <span>Peownie Studio<br>Admin</span>
+          <button class="logout" id="logout">Log out</button>
+        </div>
+      </header>
+      <main>
+        <p class="eyebrow">THE LITTLE JOY COLLECTION✦</p>
+        <div class="heading">
+          <h1>Products &amp; <em>stock.</em></h1>
+          <p class="subtitle">Keep track of your example pieces and their availability.</p>
+        </div>
+        <div class="list-head">
+          <div class="list-title">
+            <h2>All products</h2><span class="count" id="total">Loading products…</span>
+          </div>
+          <div class="tools">
+            <input class="search" id="search" type="search" placeholder="⌕ Search Products"
+              aria-label="Search products">
+            <button class="btn" id="add">+ Add product</button>
+          </div>
+        </div>
+        <div class="table-box">
+          <table>
+            <thead>
+              <tr>
+                <th>PRODUCT</th>
+                <th>CATEGORY</th>
+                <th>PRICE</th>
+                <th>AVAILABILITY</th>
+                <th>STOCK</th>
+                <th>ACTIONS</th>
+              </tr>
+            </thead>
+            <tbody id="rows">
+              <tr>
+                <td colspan="6" class="empty">Loading products…</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="footer">MADE FOR PEOWNIE, WITH LOVE　♡</p>
+        <p class="notice" id="notice" role="status"></p>
+      </main>
+    </div>
+  </div>
+
+  <div class="modal" id="modal">
+    <form class="dialog" id="product-form">
+      <h2 id="form-title">Add product</h2>
+      <input type="hidden" id="product-id">
+      <div class="field">
+        <label for="name">Product name</label>
+        <input id="name" required maxlength="150">
+      </div>
+      <div class="field">
+        <label for="category">Category</label>
+        <select id="category" required></select>
+      </div>
+      <div class="field">
+        <label for="price">Price (RM)</label>
+        <input id="price" type="number" min="0.01" max="99.99" step="0.01" required>
+      </div>
+      <div class="field">
+        <label for="description">Description</label>
+        <input id="description" maxlength="255">
+      </div>
+      <div class="field">
+        <label><input id="active" type="checkbox" checked> Active product</label>
+      </div>
+      <p class="notice" id="form-message"></p>
+      <div class="actions">
+        <button type="button" class="btn secondary" id="cancel">Cancel</button>
+        <button class="btn" type="submit">Save product</button>
+      </div>
+    </form>
+  </div>
+
+  <script src="../assets/JS/config.js"></script>
+  <script src="../assets/JS/auth.js"></script>
+  <script>
+    let products = [];
+    let categories = [];
+
+    const $ = (id) => document.getElementById(id);
+    const money = (value) => 'RM ' + Number(value || 0).toFixed(2);
+    const safe = (value) => String(value ?? '').replace(
+      /[&<>"']/g,
+      (char) => ({
+        '&': '&amp;',
+        '<': '&lt;',
+        '>': '&gt;',
+        '"': '&quot;',
+        "'": '&#39;',
+      })[char]
+    );
+    const stockOf = (product) => (product.variants || []).reduce(
+      (total, variant) => total + Number(variant.stock_qty ?? 0),
+      0
+    );
+
+    function draw() {
+      const word = $('search').value.toLowerCase();
+      const list = products.filter((product) => product.name.toLowerCase().includes(word));
+      $('total').textContent = 'Total ' + products.length + ' products';
+      $('rows').innerHTML = list.length
+        ? list.map((product) => {
+          const stock = stockOf(product);
+          const availability = stock === 0
+            ? 'Out of stock'
+            : stock <= 3
+              ? 'Low Stock'
+              : 'In Stock';
+          const className = stock === 0 ? 'out' : stock <= 3 ? 'low' : '';
+          const variant = (product.variants || [])[0];
+          const stockControl = variant
+            ? '<div class="stock-control">' +
+            '<button type="button" data-stock="-1" data-id="' +
+            variant.productvariant_id +
+            '" aria-label="Decrease stock">−</button>' +
+            '<span>' + stock + '</span>' +
+            '<button type="button" data-stock="1" data-id="' +
+            variant.productvariant_id +
+            '" aria-label="Increase stock">＋</button>' +
+            '</div>'
+            : '<span class="pill out">No variant</span>';
+          const image = product.image_url
+            ? '<img class="photo" src="' + safe(product.image_url) + '" alt="">'
+            : '<div class="photo"></div>';
+
+          return '<tr>' +
+            '<td><div class="product">' + image + '<b>' + safe(product.name) + '</b></div></td>' +
+            '<td>' + safe(product.category?.name || '—') + '</td>' +
+            '<td>' + money(product.base_price) + '</td>' +
+            '<td><span class="pill ' + className + '">' + availability + '</span></td>' +
+            '<td>' + stockControl + '</td>' +
+            '<td><button class="edit" type="button" data-edit="' +
+            product.product_id +
+            '">♢　Edit</button></td>' +
+            '</tr>';
+        }).join('')
+        : '<tr><td colspan="6" class="empty">No matching products found.</td></tr>';
+    }
+
+    async function api(path, options = {}) {
+      const response = await fetch(window.PEOWNIE_CONFIG.API_URL + path, {
+        ...options,
+        headers: {
+          Accept: 'application/json',
+          ...(options.body ? { 'Content-Type': 'application/json' } : {}),
+          Authorization: 'Bearer ' + auth.getToken(),
+          ...(options.headers || {}),
+        },
+      });
+      const body = await response.json().catch(() => ({}));
+      if (!response.ok) {
+        throw new Error(body.message || 'Request failed (' + response.status + ')');
+      }
+      return body.data;
+    }
+
+    async function load() {
+      try {
+        const user = await auth.me();
+        if (user.role !== 'admin') {
+          auth.clear();
+          location.href = 'admin_login.html';
+          return;
+        }
+
+        [products, categories] = await Promise.all([
+          auth.adminProducts(),
+          fetch(window.PEOWNIE_CONFIG.API_URL + '/categories', {
+            headers: { Accept: 'application/json' },
+          })
+            .then((response) => response.json())
+            .then((json) => json.data || []),
+        ]);
+
+        $('category').innerHTML = categories
+          .map((category) => (
+            '<option value="' + category.category_id + '">' +
+            safe(category.name) +
+            '</option>'
+          ))
+          .join('');
+        draw();
+      } catch (error) {
+        $('rows').innerHTML =
+          '<tr><td colspan="6" class="empty">' + safe(error.message) + '</td></tr>';
+        $('notice').textContent =
+          'Could not load products. Check the API and your admin login.';
+      }
+    }
+
+    function openForm(product) {
+      $('product-form').reset();
+      $('product-id').value = product?.product_id || '';
+      $('form-title').textContent = product ? 'Edit product' : 'Add product';
+      $('name').value = product?.name || '';
+      $('category').value = product?.category_id || categories[0]?.category_id || '';
+      $('price').value = product?.base_price || '';
+      $('description').value = product?.description || '';
+      $('active').checked = product ? Boolean(product.is_active) : true;
+      $('form-message').textContent = '';
+      $('modal').classList.add('open');
+    }
+
+    $('add').addEventListener('click', () => openForm());
+    $('cancel').addEventListener('click', () => $('modal').classList.remove('open'));
+    $('modal').addEventListener('click', (event) => {
+      if (event.target === $('modal')) {
+        $('modal').classList.remove('open');
+      }
+    });
+    $('search').addEventListener('input', draw);
+    $('rows').addEventListener('click', async (event) => {
+      const edit = event.target.closest('[data-edit]');
+      if (edit) {
+        openForm(products.find((product) => product.product_id == edit.dataset.edit));
+        return;
+      }
+
+      const stock = event.target.closest('[data-stock]');
+      if (!stock) return;
+      stock.disabled = true;
+      try {
+        await api('/admin/variants/' + stock.dataset.id + '/stock', {
+          method: 'POST',
+          body: JSON.stringify({ change: Number(stock.dataset.stock) }),
+        });
+        products = await auth.adminProducts();
+        draw();
+        $('notice').textContent = 'Stock updated.';
+      } catch (error) {
+        $('notice').textContent = error.message;
+      } finally {
+        stock.disabled = false;
+      }
+    });
+
+    $('product-form').addEventListener('submit', async (event) => {
+      event.preventDefault();
+      const id = $('product-id').value;
+      const data = {
+        name: $('name').value.trim(),
+        category_id: Number($('category').value),
+        base_price: Number($('price').value),
+        description: $('description').value.trim(),
+        is_active: $('active').checked,
+      };
+
+      try {
+        await api(id ? '/admin/products/' + id : '/admin/products', {
+          method: 'POST',
+          body: JSON.stringify(data),
+        });
+        products = await auth.adminProducts();
+        draw();
+        $('modal').classList.remove('open');
+        $('notice').textContent = id ? 'Product updated.' : 'Product added.';
+      } catch (error) {
+        $('form-message').textContent = error.message;
+      }
+    });
+
+    $('logout').addEventListener('click', async () => {
+      try {
+        await auth.logout();
+      } finally {
+        location.href = 'admin_login.html';
+      }
+    });
+
+    load();
+  </script>
+</body>
+
+</html>

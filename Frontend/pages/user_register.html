@@ -475,7 +475,7 @@
   <div class="announcement">a little charm for your everyday &nbsp;·&nbsp; handmade with love in Malaysia</div>
 
   <header class="navbar">
-    <a href="#" class="logo">
+    <a href="../index.html" class="logo">
       <span class="logo-name">peownie<sup>*</sup></span>
       <span class="logo-tag">CHARMS &amp; LITTLE THINGS</span>
     </a>
@@ -602,7 +602,7 @@
 
       try {
         await auth.register(nameInput.value.trim(), email.value.trim(), password.value);
-        window.location.href = 'products.html';
+        window.location.href = 'index.html';
       } catch (error) {
         showMessage(error.status === 422 || error.status === 409
           ? error.message

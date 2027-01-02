@@ -1,0 +1,796 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Orders | Peownie Studio</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap');
+
+    :root {
+      --ink: #30272a;
+      --muted: #8a777d;
+      --rose: #8d4d60;
+      --pink: #f3dfe4;
+      --paper: #fffdf9;
+      --line: #eee5e3;
+      --shadow: 0 8px 24px #5b35400b;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      background: var(--paper);
+      color: var(--ink);
+      font: 16px 'DM Sans', sans-serif;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    .layout {
+      min-height: 100vh;
+      display: grid;
+      grid-template-columns: 250px minmax(0, 1fr);
+    }
+
+    .sidebar {
+      height: 100vh;
+      position: sticky;
+      top: 0;
+      background: #f2dfe3;
+      border-right: 1px solid #ead4da;
+      padding: 32px 20px 24px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .brand {
+      text-align: center;
+      font: 700 36px 'Playfair Display', serif;
+      color: #71384b;
+      margin: 6px 0 40px;
+      letter-spacing: -1.4px;
+    }
+
+    .brand small {
+      display: block;
+      font: 600 9px 'DM Sans', sans-serif;
+      letter-spacing: 2px;
+      margin-top: 1px;
+    }
+
+    .nav {
+      display: grid;
+      gap: 11px;
+    }
+
+    .nav a {
+      padding: 14px 15px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      border-radius: 10px;
+      color: #74485a;
+      text-decoration: none;
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .nav a.active,
+    .nav a:hover {
+      background: #fffaf8;
+    }
+
+    .nav .ico {
+      font-size: 20px;
+      width: 24px;
+      text-align: center;
+    }
+
+    .store-link {
+      margin-top: auto;
+      text-decoration: none;
+      color: #46343a;
+      font-weight: 700;
+      padding: 14px 4px;
+      display: flex;
+      gap: 10px;
+    }
+
+    .main {
+      min-width: 0;
+    }
+
+    .topbar {
+      height: 72px;
+      border-bottom: 1px solid var(--line);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 40px;
+      background: #fffdfa;
+    }
+
+    .crumb {
+      font-size: 12px;
+      color: #977d85;
+      letter-spacing: 1px;
+      font-weight: 700;
+    }
+
+    .crumb span {
+      margin: 0 12px;
+      color: #c8aeb5;
+    }
+
+    .profile {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 12px;
+      font-weight: 700;
+      text-align: right;
+    }
+
+    .avatar {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: var(--pink);
+      color: var(--rose);
+      display: grid;
+      place-items: center;
+      font: 700 17px 'Playfair Display', serif;
+    }
+
+    main {
+      padding: 34px 40px 60px;
+      max-width: 1450px;
+      margin: auto;
+    }
+
+    .eyebrow {
+      font-size: 10px;
+      letter-spacing: 2px;
+      font-weight: 700;
+      color: #936477;
+      margin: 0 0 12px;
+    }
+
+    .heading h1 {
+      font: 600 clamp(30px, 3vw, 42px) 'Playfair Display', serif;
+      margin: 0;
+      letter-spacing: -.7px;
+    }
+
+    .heading h1 em {
+      color: var(--rose);
+    }
+
+    .subtitle {
+      font-size: 14px;
+      color: var(--muted);
+      margin: 7px 0 0;
+    }
+
+    .list-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      margin: 48px 0 20px;
+    }
+
+    .list-head h2 {
+      font: 600 26px 'Playfair Display', serif;
+      margin: 0;
+    }
+
+    .tools {
+      display: flex;
+      gap: 10px;
+    }
+
+    .search,
+    .filter {
+      height: 44px;
+      border: 1px solid var(--line);
+      border-radius: 5px;
+      background: white;
+      font: 14px 'DM Sans', sans-serif;
+    }
+
+    .search {
+      width: 240px;
+      padding: 0 12px;
+    }
+
+    .filter {
+      padding: 0 12px;
+      color: #72515d;
+    }
+
+    .table-box {
+      border: 1px solid var(--line);
+      border-radius: 7px;
+      overflow: hidden;
+      box-shadow: var(--shadow);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    thead {
+      background: #f3e1e5;
+    }
+
+    th {
+      text-align: left;
+      padding: 14px 18px;
+      font-size: 10px;
+      color: #806a71;
+    }
+
+    td {
+      padding: 15px 18px;
+      border-bottom: 1px solid #f0e9e8;
+      font-size: 12px;
+      color: #66595d;
+    }
+
+    tbody tr:last-child td {
+      border: 0;
+    }
+
+    td:first-child {
+      font-weight: 700;
+      color: #47363d;
+    }
+
+    .pill {
+      display: inline-block;
+      border-radius: 20px;
+      padding: 6px 11px;
+      background: #f8f1f2;
+      color: #86596a;
+      font-size: 10px;
+    }
+
+    .nav-count {
+      margin-left: auto;
+      padding: 3px 7px;
+    }
+
+    .pill.pending {
+      background: #f8f0df;
+      color: #8b7044;
+    }
+
+    .pill.cancelled {
+      background: #eee;
+      color: #777;
+    }
+
+    .view {
+      border: 0;
+      background: transparent;
+      color: #805768;
+      font: 700 12px 'DM Sans', sans-serif;
+      cursor: pointer;
+      text-decoration: underline;
+    }
+
+    .logout {
+      margin-left: 12px;
+      border: 0;
+      background: transparent;
+      color: #805768;
+      font-size: 10px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .empty {
+      text-align: center;
+      padding: 28px;
+      color: var(--muted);
+    }
+
+    .footer {
+      font-size: 9px;
+      letter-spacing: 1px;
+      color: #93878a;
+      margin-top: 28px;
+    }
+
+    .pagination {
+      display: flex;
+      justify-content: flex-end;
+      align-items: center;
+      gap: 10px;
+      margin-top: 14px;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .pagination button {
+      border: 1px solid var(--line);
+      background: white;
+      border-radius: 4px;
+      padding: 9px 14px;
+      color: #805768;
+      cursor: pointer;
+    }
+
+    .pagination button:disabled {
+      opacity: .4;
+    }
+
+    .notice {
+      font-size: 12px;
+      color: #87576a;
+      margin-top: 10px;
+    }
+
+    .modal {
+      position: fixed;
+      inset: 0;
+      background: #2c1c2277;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      z-index: 5;
+    }
+
+    .modal.open {
+      display: flex;
+    }
+
+    .dialog {
+      background: var(--paper);
+      width: min(540px, 100%);
+      max-height: 85vh;
+      overflow: auto;
+      padding: 28px;
+      border-radius: 8px;
+    }
+
+    .dialog h2 {
+      font: 600 26px 'Playfair Display', serif;
+      margin: 0 0 18px;
+    }
+
+    .dialog p,
+    .dialog ul {
+      font-size: 14px;
+      color: #6e6064;
+      line-height: 1.6;
+    }
+
+    .close {
+      float: right;
+      border: 0;
+      background: transparent;
+      font-size: 24px;
+      color: #805768;
+      cursor: pointer;
+    }
+
+    @media(max-width:1100px) {
+      .list-head {
+        align-items: flex-start;
+        flex-direction: column;
+      }
+
+      .tools {
+        width: 100%;
+      }
+
+      .search {
+        flex: 1;
+      }
+
+      .table-box {
+        overflow-x: auto;
+      }
+
+      table {
+        min-width: 900px;
+      }
+    }
+
+    @media(max-width:900px) {
+      .layout {
+        grid-template-columns: 200px minmax(0, 1fr);
+      }
+
+      main {
+        padding: 28px 24px;
+      }
+
+      .topbar {
+        padding: 0 24px;
+      }
+    }
+
+    @media(max-width:600px) {
+      .layout {
+        display: block;
+      }
+
+      .sidebar {
+        height: auto;
+        position: static;
+        padding: 14px;
+        display: block;
+      }
+
+      .brand {
+        font-size: 27px;
+        margin: 0 0 12px;
+      }
+
+      .brand small {
+        font-size: 7px;
+      }
+
+      .nav {
+        display: flex;
+        overflow-x: auto;
+        gap: 6px;
+      }
+
+      .nav a {
+        white-space: nowrap;
+        padding: 10px;
+        font-size: 12px;
+      }
+
+      .nav .nav .ico {
+        font-size: 15px;
+      }
+
+      .store-link {
+        display: none;
+      }
+
+      .topbar {
+        height: 52px;
+        padding: 0 16px;
+      }
+
+      .profile {
+        font-size: 11px;
+      }
+
+      main {
+        padding: 24px 16px;
+      }
+
+      .heading h1 {
+        font-size: 31px;
+      }
+
+      .list-head {
+        margin-top: 40px;
+      }
+
+      .list-head h2 {
+        font-size: 23px;
+      }
+
+      .tools {
+        flex-wrap: wrap;
+      }
+
+      .search {
+        min-width: 150px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="layout">
+    <aside class="sidebar">
+      <div class="brand">peownie<small>CHARMS &amp; LITTLE THINGS</small></div>
+      <nav class="nav" aria-label="Admin navigation">
+        <a href="admin_dashboard.html"><span class="ico">▦</span>Overview</a>
+        <a href="admin_products.html"><span class="ico">◇</span>Products &amp; stock</a>
+        <a class="active" href="admin_orders.html">
+          <span class="ico">▤</span>
+          Orders
+          <span id="nav-count" class="pill nav-count">0</span>
+        </a>
+      </nav>
+      <a class="store-link" href="products.html" target="_blank" rel="noopener">
+        ↗ &nbsp; View storefront
+      </a>
+    </aside>
+    <div class="main">
+      <header class="topbar">
+        <div class="crumb">PEOWNIE <span>/</span> ORDERS</div>
+        <div class="profile">
+          <span class="avatar">P</span>
+          <span>Peownie Studio<br>Admin</span>
+          <button class="logout" id="logout">Log out</button>
+        </div>
+      </header>
+      <main>
+        <p class="eyebrow">PACKED WITH LOVE ✦</p>
+        <div class="heading">
+          <h1>All your <em>orders.</em></h1>
+          <p class="subtitle">A simple place to see and manage customer orders.</p>
+        </div>
+        <div class="list-head">
+          <h2>All orders</h2>
+          <div class="tools">
+            <input class="search" id="search" type="search" placeholder="⌕　Search orders" aria-label="Search orders">
+            <select class="filter" id="status">
+              <option value="">All statuses</option>
+              <option value="1">Pending</option>
+              <option value="2">Paid</option>
+              <option value="3">Shipped</option>
+              <option value="4">Completed</option>
+              <option value="5">Cancelled</option>
+            </select>
+          </div>
+        </div>
+        <div class="table-box">
+          <table>
+            <thead>
+              <tr>
+                <th>ORDER</th>
+                <th>CUSTOMER</th>
+                <th>PRODUCT</th>
+                <th>DATE</th>
+                <th>TOTAL</th>
+                <th>STATUS</th>
+              </tr>
+            </thead>
+            <tbody id="rows">
+              <tr>
+                <td colspan="6" class="empty">Loading orders…</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="pagination">
+          <span id="page-label"></span>
+          <button id="prev">Previous</button>
+          <button id="next">Next</button>
+        </div>
+        <p class="footer">MADE FOR PEOWNIE, WITH LOVE ♡</p>
+        <p class="notice" id="notice" role="status"></p>
+      </main>
+    </div>
+  </div>
+  <div class="modal" id="modal">
+    <div class="dialog">
+      <button class="close" id="close">×</button>
+      <h2 id="detail-title">Order details</h2>
+      <div id="detail-content">Loading…</div>
+    </div>
+  </div>
+  <script src="../assets/JS/config.js"></script>
+  <script src="../assets/JS/auth.js"></script>
+  <script>
+    const $ = (id) => document.getElementById(id);
+    let page = 1;
+    let lastPage = 1;
+    let orders = [];
+
+    const safe = (value) => String(value ?? '').replace(
+      /[&<>"']/g,
+      (char) => ({
+        '&': '&amp;',
+        '<': '&lt;',
+        '>': '&gt;',
+        '"': '&quot;',
+        "'": '&#39;',
+      })[char]
+    );
+    const money = (value) => 'RM ' + Number(value || 0).toFixed(2);
+    const statusName = (id) => ({
+      1: 'Pending',
+      2: 'Paid',
+      3: 'Shipped',
+      4: 'Completed',
+      5: 'Cancelled',
+    })[Number(id)] || 'Unknown';
+    const statusClass = (id) => Number(id) === 1
+      ? 'pending'
+      : Number(id) === 5
+        ? 'cancelled'
+        : '';
+
+    function date(value) {
+      if (!value) return '—';
+
+      const dateValue = new Date(value);
+      return isNaN(dateValue)
+        ? '—'
+        : dateValue.toLocaleDateString('en-MY', {
+          day: '2-digit',
+          month: 'short',
+          year: 'numeric',
+        });
+    }
+
+    async function load() {
+      const query = new URLSearchParams({ page: String(page) });
+      if ($('status').value) {
+        query.set('status', $('status').value);
+      }
+      if ($('search').value.trim()) {
+        query.set('q', $('search').value.trim());
+      }
+
+      try {
+        const user = await auth.me();
+        if (user.role !== 'admin') {
+          auth.clear();
+          location.href = 'admin_login.html';
+          return;
+        }
+
+        const response = await fetch(
+          window.PEOWNIE_CONFIG.API_URL + '/admin/orders?' + query,
+          {
+            headers: {
+              Accept: 'application/json',
+              Authorization: 'Bearer ' + auth.getToken(),
+            },
+          }
+        );
+        const body = await response.json();
+        if (!response.ok) {
+          throw new Error(body.message || 'Could not load orders.');
+        }
+
+        orders = body.data || [];
+        page = body.current_page || 1;
+        lastPage = body.last_page || 1;
+        $('nav-count').textContent = body.total ?? orders.length;
+        $('page-label').textContent = 'Page ' + page + ' of ' + lastPage;
+        $('prev').disabled = page <= 1;
+        $('next').disabled = page >= lastPage;
+        draw();
+      } catch (error) {
+        $('rows').innerHTML =
+          '<tr><td colspan="6" class="empty">' + safe(error.message) + '</td></tr>';
+        $('notice').textContent = 'Could not load orders. Check your admin login and API.';
+      }
+    }
+
+    function draw() {
+      const term = $('search').value.trim().toLowerCase();
+      const list = orders.filter((order) =>
+        !term ||
+        String(order.order_id).includes(term) ||
+        (order.detail?.recipient_name || '').toLowerCase().includes(term) ||
+        (order.detail?.email || '').toLowerCase().includes(term)
+      );
+
+      $('rows').innerHTML = list.length
+        ? list.map((order) => (
+          '<tr>' +
+          '<td>#PC-' + String(order.order_id).padStart(4, '0') + '</td>' +
+          '<td>' + safe(order.detail?.recipient_name || order.detail?.email || 'Customer') + '</td>' +
+          '<td><button class="view" data-view="' + order.order_id + '">View items</button></td>' +
+          '<td>' + date(order.created_at) + '</td>' +
+          '<td>' + money(order.total) + '</td>' +
+          '<td><span class="pill ' + statusClass(order.orderstatus_id) + '">' +
+          statusName(order.orderstatus_id) +
+          '</span></td>' +
+          '</tr>'
+        )).join('')
+        : '<tr><td colspan="6" class="empty">No matching orders found.</td></tr>';
+    }
+
+    async function showOrder(id) {
+      $('modal').classList.add('open');
+      $('detail-title').textContent = 'Order #PC-' + String(id).padStart(4, '0');
+      $('detail-content').textContent = 'Loading order details…';
+
+      try {
+        const response = await fetch(
+          window.PEOWNIE_CONFIG.API_URL + '/admin/orders/' + id,
+          {
+            headers: {
+              Accept: 'application/json',
+              Authorization: 'Bearer ' + auth.getToken(),
+            },
+          }
+        );
+        const body = await response.json();
+        if (!response.ok) {
+          throw new Error(body.message || 'Could not load order.');
+        }
+
+        const order = body.data || body;
+        const items = order.items || [];
+        const customer = safe(order.detail?.recipient_name || 'Customer');
+        const email = safe(order.detail?.email || '—');
+        const itemList = items.length
+          ? '<ul>' + items.map((item) => (
+            '<li>' +
+            safe(item.variant?.product?.name || item.product?.name || 'Product') +
+            ' × ' + Number(item.quantity || 1) +
+            '</li>'
+          )).join('') + '</ul>'
+          : '<p>Item details are not available.</p>';
+
+        $('detail-content').innerHTML =
+          '<p><b>Customer:</b> ' + customer +
+          '<br><b>Email:</b> ' + email +
+          '<br><b>Status:</b> ' + statusName(order.orderstatus_id) +
+          '<br><b>Total:</b> ' + money(order.total) +
+          '</p><b style="font-size:12px">Items</b>' + itemList;
+      } catch (error) {
+        $('detail-content').textContent = error.message;
+      }
+    }
+
+    $('rows').addEventListener('click', (event) => {
+      const button = event.target.closest('[data-view]');
+      if (button) showOrder(button.dataset.view);
+    });
+
+    $('close').addEventListener('click', () => $('modal').classList.remove('open'));
+    $('modal').addEventListener('click', (event) => {
+      if (event.target === $('modal')) {
+        $('modal').classList.remove('open');
+      }
+    });
+
+    $('status').addEventListener('change', () => {
+      page = 1;
+      load();
+    });
+
+    let timer;
+    $('search').addEventListener('input', () => {
+      clearTimeout(timer);
+      timer = setTimeout(() => {
+        page = 1;
+        load();
+      }, 250);
+    });
+
+    $('prev').addEventListener('click', () => {
+      if (page > 1) {
+        page--;
+        load();
+      }
+    });
+    $('next').addEventListener('click', () => {
+      if (page < lastPage) {
+        page++;
+        load();
+      }
+    });
+
+    $('logout').addEventListener('click', async () => {
+      try {
+        await auth.logout();
+      } finally {
+        location.href = 'admin_login.html';
+      }
+    });
+
+    load();
+  </script>
+</body>
+
+</html>
