@@ -22,7 +22,7 @@ class ProductResource extends JsonResource
         return [
             'product_id' => $this->product_id,
             'name' => $this->name,
-            'slug' => (string)$this->slug, //fe uses slug for lookup
+            'slug' => (string)$this->product_id, //fe uses slug for lookup
             'description' => $this->description,
             'price_cents' => (int) round($this->base_price*100), //convert to cents for fe
             'stock' => (int)($this->stock ?? 0), 

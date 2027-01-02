@@ -68,7 +68,15 @@ class AdminProductController
         }
 
         try {
-            $product->update($data);
+            DB::transaction(function () use ($product, $data) {
+                $oldPrice = $product->base_price;
+                $product->update($data);
+
+                // variants that followed the old price follow the new one
+                if (isset($data['base_price'])) {
+                    $product->variants()->where('price', $oldPrice)->update(['price' => $data['base_price']]);
+                }
+            });
         } catch (Throwable $e) {
             $this->deleteImage($path);
             throw $e;
